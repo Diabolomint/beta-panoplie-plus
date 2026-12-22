@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="autonome.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panoplie+</title>
+<meta name="robots" content="noindex">
+<!-- installable sur l'écran d'accueil d'un téléphone (icône, plein écran) -->
+<link rel="manifest" href="static/manifest.webmanifest">
+<link rel="icon" href="static/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="static/icone-180.png">
+<meta name="theme-color" content="#1b1e24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Panoplie+">
+<style>
+  :root {
+    --fond: #121418; --panneau: #1b1e24; --panneau2: #23272f; --bord: #313743;
+    --texte: #e8e6e1; --doux: #969cab; --accent: #e0a84b; --accent2: #7cc4a4; --rouge: #e06060;
+    --feu: #e8744f; --eau: #5aa6e8; --terre: #b48a4c; --air: #7cc48a; --neutre: #a8a8a8;
+    --pa: #7aa2ff; --pm: #4fd1c5; --po: #9db4c9; --crit: #ffd166; --vita: #e07fa8; --sagesse: #b59be0;
+    --entete: 50px; --case: clamp(52px, 7.2vh, 72px);
+  }
+  * { box-sizing: border-box; }
+  /* ── finitions : thème sombre des contrôles natifs, barres de défilement et focus aux couleurs du site ── */
+  :root { color-scheme: dark; }
+  * { scrollbar-width: thin; scrollbar-color: #3b4250 transparent; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #3b4250; border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--accent); }
+  ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
+  input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  select { cursor: pointer; }
+  button { transition: border-color .15s, background-color .15s, color .15s, filter .15s; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--fond); color: var(--texte); overflow: hidden; }
+  header { height: calc(var(--entete) + env(safe-area-inset-top)); display: flex; align-items: center; gap: 20px; padding: env(safe-area-inset-top) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left)); border-bottom: 1px solid var(--bord); background: var(--panneau); }
+  header h1 { font-size: 17px; margin: 0; } header h1 span { color: var(--accent); }
+  .bouton-maj { width: 26px; height: 26px; margin-right: -12px; padding: 4px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--doux); cursor: pointer; opacity: .55; flex: none; }
+  .bouton-maj:hover { opacity: 1; color: var(--accent); border-color: var(--bord); }
+  .bouton-maj svg { width: 100%; height: 100%; display: block; }
+  .bouton-maj.tourne svg { animation: tourne 1.2s linear infinite; } .bouton-maj.tourne { opacity: 1; color: var(--accent); }
+  @keyframes tourne { to { transform: rotate(360deg); } }
+  /* bouton « tout réinitialiser », discret en bas à droite : un clic arme, un second clic confirme */
+  .bouton-reset { position: fixed; right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 50; height: 28px; min-width: 28px; padding: 0 7px; display: flex; align-items: center; gap: 6px;
+    border: 1px solid var(--bord); border-radius: 14px; background: var(--panneau); color: var(--doux); cursor: pointer; opacity: .55; font-size: 12px; transition: opacity .15s, color .15s, border-color .15s; }
+  .bouton-reset:hover { opacity: 1; color: var(--accent); }
+  .bouton-reset svg { width: 14px; height: 14px; flex: none; }
+  .bouton-reset span { display: none; white-space: nowrap; }
+  .bouton-reset.arme { opacity: 1; color: var(--rouge); border-color: var(--rouge); }
+  .bouton-reset.arme span { display: inline; }
+  .journalMaj { max-height: 260px; overflow: auto; background: #111317; border: 1px solid var(--bord); border-radius: 8px; padding: 8px 10px; font: 11.5px/1.45 ui-monospace, Menlo, Consolas, monospace; color: #b9c0cc; white-space: pre-wrap; margin-top: 10px; }
+  nav button { background: none; border: 0; color: var(--doux); font: inherit; padding: 6px 10px; cursor: pointer; border-radius: 6px; }
+  nav button.actif { color: var(--texte); background: var(--panneau2); }
+  nav button:hover { color: var(--texte); }
+  #version { margin-left: auto; color: var(--doux); font-size: 12px; }
+  .lien-mentions { background: none; border: 0; padding: 0; margin-left: 12px; color: var(--doux); font: inherit; font-size: 12px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; white-space: nowrap; }
+  .lien-mentions:hover { color: var(--accent); }
+  #piedVersion .lien-mentions { font-size: 11.5px; }
+  .mentions p { margin: 0 0 10px; } .mentions h3 { font-size: 13px; color: var(--accent); margin: 14px 0 6px; }
+  .vue { display: none; height: calc(100vh - var(--entete)); }
+  .vue.actif { display: grid; }
+  /* ── vue optimiser : 3 colonnes, tout tient dans l'écran ── */
+  #optimiser { grid-template-columns: 290px 400px minmax(430px, 1fr) 380px; }
+  @media (max-width: 1600px) { #optimiser { grid-template-columns: 270px 350px minmax(420px, 1fr) 340px; } }
+  .col { overflow: auto; padding: 14px; border-right: 1px solid var(--bord); min-height: 0; }
+  .col:last-child { border-right: 0; }
+  h2 { font-size: 12px; margin: 0 0 10px; color: var(--accent); text-transform: uppercase; letter-spacing: .9px; }
+  label { display: block; font-size: 12px; color: var(--doux); margin: 9px 0 3px; }
+  input, select, textarea { width: 100%; background: var(--panneau2); color: var(--texte); border: 1px solid var(--bord); border-radius: 6px; padding: 6px 8px; font: inherit; }
+  .l3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .l3 label { margin-top: 0; }
+  .l2 { display: grid; grid-template-columns: 1fr 90px; gap: 6px; }
+  details.groupe { margin-top: 6px; border-top: 1px solid var(--bord); padding-top: 6px; }
+  details summary { cursor: pointer; color: var(--doux); font-size: 12px; }
+  .mins { display: grid; grid-template-columns: 1fr 70px; gap: 3px 6px; align-items: center; margin-top: 6px; }
+  .mins.minmax { grid-template-columns: 1fr 58px 58px; } .mins .entete { font-size: 10.5px; color: var(--doux); text-align: center; text-transform: uppercase; letter-spacing: .04em; }
+  .pastille { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--cs, var(--bord)); margin-right: 6px; vertical-align: 1px; flex: none; }
+  .stat-c { color: var(--cs, inherit); }
+  .cases-cat { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13px; }
+  .cases-cat label { display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; color: var(--texte); }
+  .cases-cat input { width: auto; margin: 0; accent-color: var(--accent); }
+  .ligne-max input { opacity: .85; } .ligne-max label { color: var(--doux); }
+  .mins label { margin: 0; font-size: 12px; } .mins input { padding: 3px 6px; }
+  .puces { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .puce { background: var(--panneau2); border: 1px solid var(--bord); border-radius: 12px; padding: 1px 8px; font-size: 12px; }
+  .puce b { cursor: pointer; color: var(--rouge); margin-left: 5px; }
+  /* imposer / exclure : deux blocs, sélecteurs avec liste déroulante (objets déjà choisis retirés de la liste) */
+  .bloc-ie { border-left: 3px solid var(--cie); padding: 2px 0 6px 9px; margin: 8px 0 4px; }
+  .bloc-ie.impose { --cie: var(--accent2); } .bloc-ie.exclu { --cie: var(--rouge); }
+  .titre-ie { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--cie); }
+  tr.famille td { padding-top: 12px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--bord); }
+  tr.famille:first-child td { padding-top: 2px; }
+  .titre-ie .aide { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  #resumeIE:not(:empty)::before { content: "· "; }
+  .bloc-ie > label { margin-top: 6px; }
+  .bloc-ie .puce { border-color: color-mix(in srgb, var(--cie) 45%, var(--bord)); }
+  .bloc-ie.exclu .puce .n { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--rouge) 70%, transparent); }
+  .puce.tout { background: none; border-style: dashed; cursor: pointer; color: var(--doux); }
+  .puce.tout:hover { color: var(--texte); }
+  /* boutons « Vider » : imposés, exclus, ou les deux depuis le titre du menu (visible même menu fermé) */
+  .vider { background: none; border: 1px dashed var(--bord); border-radius: 10px; color: var(--doux); font: inherit; font-size: 11px; padding: 0 8px; margin-left: 8px; cursor: pointer; text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .vider:hover { color: var(--rouge); border-color: var(--rouge); }
+  .vider[hidden] { display: none; }
+  .sel { position: relative; }
+  .sel .choixObjets { position: absolute; left: 0; right: 0; top: 100%; z-index: 30; margin: 2px 0 0; background: var(--panneau); box-shadow: 0 8px 24px #0008; }
+  .sel .choixObjets .tag-sel { margin-left: auto; font-size: 11px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--bord); color: var(--doux); white-space: nowrap; }
+  .sel .choixObjets .tag-sel.imp { color: var(--accent2); border-color: var(--accent2); } .sel .choixObjets .tag-sel.exc { color: var(--rouge); border-color: var(--rouge); }
+  .aide { font-size: 11.5px; color: var(--doux); margin: 4px 0; }
+  .elements { display: flex; gap: 4px; flex-wrap: wrap; }
+  .elements button { flex: 1; background: var(--panneau2); border: 1px solid var(--bord); color: var(--doux); border-radius: 6px; padding: 6px 4px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .elements button.actif { background: color-mix(in srgb, var(--c) 28%, var(--panneau2)); border-color: var(--c); color: var(--texte); font-weight: 600; }
+  .radios { display: flex; gap: 12px; margin-top: 6px; } .radios label { margin: 0; color: var(--texte); display: flex; gap: 4px; align-items: center; } .radios input { width: auto; }
+  .puce .ordre { color: var(--accent); font-weight: 700; margin-right: 4px; }
+  .barre-bas { position: sticky; bottom: -14px; background: var(--fond); padding: 10px 0 14px; margin-top: 10px; }
+  button.principal { width: 100%; padding: 10px; border: 0; border-radius: 7px; background: var(--accent); color: #1a1408; font-weight: 700; font-size: 14px; cursor: pointer; }
+  button.principal:disabled { opacity: .55; cursor: wait; }
+  button.principal:hover:not(:disabled) { filter: brightness(1.08); }
+  button.second { background: var(--panneau2); border: 1px solid var(--bord); color: var(--texte); border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
+  button.second:hover { border-color: var(--accent); }
+  .onglets button:hover:not(.actif) { color: var(--texte); border-color: #4a5262; }
+  details summary:hover { color: var(--texte); }
+  .tableau { overflow-x: auto; margin: 0 -2px; }
+  .tableau td, .tableau th { padding: 5px 4px; } .tableau td.n { white-space: nowrap; }
+  .tableau th { font-size: 10px; letter-spacing: .2px; }
+  .l3 label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #progression { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  #progression[hidden] { display: none; }        /* hors calcul : barre et bouton « Arrêter » masqués */
+  .barre { flex: 1; height: 6px; background: var(--panneau2); border-radius: 3px; overflow: hidden; }
+  .barre i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s; }
+  /* carte « Caractéristiques » : répartition conseillée des points, affichée après un calcul */
+  .carte-perso { width: 100%; background: var(--panneau); border: 1px solid var(--bord); border-radius: 10px; padding: 8px 10px; }
+  .carte-perso .titre { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--doux); margin-bottom: 6px; }
+  .carte-perso .titre b { color: var(--texte); }
+  .carte-perso .carac { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .carte-perso .c { background: var(--panneau2); border-radius: 8px; padding: 5px 4px; text-align: center; border-top: 3px solid var(--coul, var(--bord)); }
+  .carte-perso .c .n { font-size: 11px; color: var(--doux); }
+  .carte-perso .c .v { font-size: 17px; font-weight: 700; color: var(--coul, var(--texte)); }
+  .carte-perso .c .d { font-size: 10.5px; color: var(--doux); }
+  .carte-perso .c.vide { opacity: .45; } .carte-perso .c.vide .v { color: var(--doux); }
+  .carte-perso .caseP { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .carte-perso .parch { font-size: 9.5px; line-height: 1.2; color: var(--doux); text-align: center; white-space: nowrap; opacity: .8; }
+  .carte-perso .parch .court { display: none; }
+  .carte-perso { container-type: inline-size; }
+  @container (max-width: 640px) { .carte-perso .parch .long { display: none; } .carte-perso .parch .court { display: inline; } }
+  .alt { border-top: 1px solid var(--bord); padding: 7px 0; font-size: 12.5px; }
+  .alt img { width: 26px; height: 26px; vertical-align: middle; border-radius: 4px; margin-right: 4px; }
+  .alt .rempl { color: var(--doux); margin-top: 3px; }
+  #etat { font-size: 12px; color: var(--doux); margin-top: 6px; min-height: 16px; }
+  #etat.erreur { color: var(--rouge); }
+  .journal { font: 11px/1.4 ui-monospace, monospace; color: var(--doux); white-space: pre-wrap; max-height: 160px; overflow: auto; background: #0d0f12; border-radius: 6px; padding: 8px; margin-top: 6px; }
+  /* ── centre : indicateurs + pantin ── */
+  .centre { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  .kpis { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
+  .kpi { background: var(--panneau); border: 1px solid var(--bord); border-radius: 9px; padding: 7px 12px; min-width: 92px; text-align: center; }
+  .kpi .v { font-size: 19px; font-weight: 700; } .kpi .l { font-size: 11px; color: var(--doux); }
+  .kpi.fort { border-color: var(--accent); } .kpi.fort .v { color: var(--accent); }
+  .pantin { display: grid; grid-template-columns: var(--case) clamp(170px, 26vh, 260px) var(--case); grid-template-rows: repeat(4, var(--case)); gap: 14px 22px; position: relative; margin-top: 6px; }
+  .silhouette { grid-column: 2; grid-row: 1 / span 4; display: flex; align-items: center; justify-content: center; }
+  .silhouette svg { height: 100%; max-height: 40vh; opacity: .9; }
+  .rangee { display: flex; gap: 14px; justify-content: center; }
+  .case { width: var(--case); height: var(--case); border-radius: 10px; background: var(--panneau); border: 1px solid var(--bord); position: relative; display: flex; align-items: center; justify-content: center; cursor: default; }
+  .case.pleine { background: radial-gradient(circle at 50% 40%, #2b303a, var(--panneau)); border-color: #46505f; cursor: pointer; }
+  .case.pleine:hover { border-color: var(--accent); }
+  .case img { width: 80%; height: 80%; object-fit: contain; }
+  .case .vide { font-size: 10px; color: #5b6271; text-align: center; line-height: 1.1; padding: 2px; }
+  .case .badge { position: absolute; font-size: 9.5px; font-weight: 700; padding: 0 4px; border-radius: 6px; line-height: 15px; }
+  .case .b-dr { top: -6px; left: -6px; width: 15px; height: 15px; border-radius: 50%; padding: 0; border: 2px solid var(--fond); }
+  .case .b-amel { bottom: -6px; right: -6px; background: var(--accent); color: #1a1408; }
+  .case { cursor: pointer; } .case:hover { border-color: var(--accent); }
+  .case.imposee { border-color: var(--accent2); box-shadow: 0 0 0 1px var(--accent2) inset; }
+  .case.attente img { opacity: .55; }
+  .case.exclue { border-color: color-mix(in srgb, var(--rouge) 70%, transparent); } .case.exclue img { opacity: .35; filter: grayscale(.8); }
+  .case .b-exclu { top: -7px; right: -7px; width: 17px; height: 17px; padding: 0; border-radius: 50%; background: var(--rouge); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1; }
+  button.second.danger { color: var(--rouge); } button.second.danger:hover { border-color: var(--rouge); background: color-mix(in srgb, var(--rouge) 12%, var(--panneau2)); }
+  .case .b-imp { top: -7px; right: -7px; width: 17px; height: 17px; padding: 0; border-radius: 50%; background: var(--accent2); display: flex; align-items: center; justify-content: center; }
+  .case .b-imp svg { width: 10px; height: 10px; }
+  .boutonsImp { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; } .boutonsImp button.principal { width: auto; padding: 8px 18px; }
+  .erreurImp { color: var(--rouge); margin: 6px 0 0; } .erreurImp:empty { display: none; }
+  .choixObjets { max-height: 220px; overflow: auto; margin: 6px 0; border: 1px solid var(--bord); border-radius: 8px; }
+  .choixObjets div { display: flex; align-items: center; gap: 8px; padding: 4px 8px; cursor: pointer; }
+  .choixObjets div:hover, .choixObjets div.choisi { background: #2b303a; }
+  .choixObjets div + div { border-top: 1px solid #262a32; }
+  .choixObjets img { width: 28px; height: 28px; object-fit: contain; }
+  .case .b-amel.tdps { background: #8fa7d8; } .case .b-amel.pc { background: #d88fb8; } .case .b-amel.pdc { background: #9fd8a3; }
+  .legende { font-size: 11px; color: var(--doux); display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .legende i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .lib { font-size: 11px; color: var(--doux); text-align: center; margin-top: -8px; }
+  #infobulle { position: fixed; z-index: 20; pointer-events: none; display: none; max-width: 320px; background: #0e1014; border: 1px solid var(--accent); border-radius: 8px; padding: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+  #infobulle b { color: var(--accent); }
+  #piedVersion { display: none; padding: 14px 10px calc(60px + env(safe-area-inset-bottom)); text-align: center; font-size: 11.5px; color: var(--doux); }
+  .tag { display: inline-block; font-size: 11.5px; padding: 1px 6px; border-radius: 9px; background: var(--panneau2); border: 1px solid var(--bord); margin: 1px 2px 1px 0; white-space: nowrap; }
+  .tag.dr { border-color: var(--accent2); color: var(--accent2); } .tag.exo { border-color: var(--accent); color: var(--accent); }
+  /* ── droite : onglets de détail ── */
+  .onglets { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
+  .onglets button { background: var(--panneau2); border: 1px solid var(--bord); color: var(--doux); border-radius: 6px; padding: 4px 9px; font: inherit; font-size: 12px; cursor: pointer; }
+  .onglets button.actif { color: #1a1408; background: var(--accent); border-color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; color: var(--doux); font-weight: 500; font-size: 11px; text-transform: uppercase; padding: 4px 6px; border-bottom: 1px solid var(--bord); }
+  td { padding: 5px 6px; border-bottom: 1px solid #252932; vertical-align: top; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .perdu { color: var(--rouge); font-size: 11.5px; }
+  .formule { font: 11px/1.5 ui-monospace, monospace; color: var(--doux); background: #0d0f12; border-radius: 6px; padding: 8px; }
+  .vide-centre { color: var(--doux); text-align: center; margin-top: 30vh; }
+  .lien { color: var(--texte); text-decoration: underline dotted; cursor: pointer; }
+  .ico { width: 30px; height: 30px; object-fit: contain; vertical-align: middle; margin-right: 6px; background: var(--panneau2); border-radius: 5px; }
+  .ico.grande { width: 88px; height: 88px; float: left; margin: 0 14px 8px 0; }
+  .objet { display: flex; align-items: center; }
+  .classes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 10px; }
+  .classes button { background: var(--panneau2); border: 1px solid var(--bord); border-radius: 7px; padding: 3px 2px; cursor: pointer; color: var(--doux); font: inherit; font-size: 10.5px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .classes button img { width: 30px; height: 30px; }
+  .classes button.actif { border-color: var(--accent); color: var(--texte); background: #2e2a20; }
+  /* colonne des sorts de classe : une ligne = un sort et sa variante */
+  .classes.mini { grid-template-columns: repeat(auto-fill, minmax(29px, 1fr)); gap: 3px; }
+  .classes.mini button { padding: 2px; min-width: 0; } .classes.mini button img { width: 100%; max-width: 26px; height: auto; aspect-ratio: 1; }
+  .entete-sorts { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; font-size: 12.5px; }
+  .entete-sorts b { font-size: 14px; } .entete-sorts button { margin-left: auto; }
+  .lsort { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px 0; border-top: 1px solid var(--bord); }
+  .csort { display: grid; grid-template-columns: 15px 28px minmax(0, 1fr); gap: 0 5px; align-items: center; padding: 3px 4px; border-radius: 6px; cursor: pointer; min-width: 0; border: 1px solid transparent; }
+  .csort:hover { background: var(--panneau2); }
+  .csort.coche { background: #2e2a20; border-color: var(--accent); }
+  .csort input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); }
+  .csort img { width: 28px; height: 28px; border-radius: 5px; }
+  .csort .nom { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .csort .chiffres { font-size: 10.5px; color: var(--doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .csort .chiffres b { color: var(--texte); font-variant-numeric: tabular-nums; }
+  .elements.deduits { opacity: .4; pointer-events: none; }
+  .paire { border-top: 1px solid var(--bord); padding: 6px 0; }
+  .paire .ou { font-size: 10px; color: var(--doux); text-align: center; margin: 2px 0; }
+  .sort { display: grid; grid-template-columns: 34px 1fr; gap: 0 8px; padding: 3px 0; }
+  .sort img { width: 34px; height: 34px; border-radius: 6px; grid-row: span 2; }
+  .sort .titre { font-weight: 600; font-size: 12.5px; }
+  .sort .titre span { font-weight: 400; color: var(--doux); font-size: 11px; }
+  .sort .val { font-size: 12px; }
+  .sort .val b { font-variant-numeric: tabular-nums; }
+  .sort .cond { font-size: 11px; color: var(--doux); font-style: italic; }
+  .sort .autres { font-size: 11px; color: #7d8494; }
+  .sort .alerte { font-size: 10.5px; color: var(--accent); }
+  .val .soin { color: #7fd17f; } .val .bouclier { color: #b9c6e8; }
+  .barre { height: 6px; background: var(--panneau2); border-radius: 3px; overflow: hidden; }
+  .barre span { display: block; height: 100%; }
+  /* ── vue Sauvegardes : 8 emplacements (instantanés de calculs, en lecture seule) ── */
+  #sauvegardes { grid-template-columns: 300px minmax(430px, 1fr) 380px; }
+  @media (max-width: 1600px) { #sauvegardes { grid-template-columns: 280px minmax(420px, 1fr) 340px; } }
+  .emplacements { display: flex; flex-direction: column; gap: 6px; }
+  .emp { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 8px; align-items: center; background: var(--panneau); border: 1px solid var(--bord); border-radius: 8px; padding: 7px 9px; cursor: pointer; text-align: left; font: inherit; color: var(--texte); width: 100%; }
+  .emp:hover { border-color: #4a5262; } .emp.actif { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .emp .num { grid-row: 1 / span 2; font-weight: 700; font-size: 15px; color: var(--accent); text-align: center; }
+  .emp .nomEmp { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .emp .infoEmp { font-size: 11px; color: var(--doux); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .emp.vide { cursor: default; border-style: dashed; } .emp.vide .num { color: #5b6271; } .emp.vide .nomEmp { color: #5b6271; font-weight: 400; font-style: italic; }
+  .emp.vide:hover { border-color: var(--bord); }
+  .emp.choix { cursor: pointer; } .emp.choix:hover { border-color: var(--accent); }
+  #effacerSv.arme { border-color: var(--rouge); }
+  .emp.arme { border-color: var(--rouge); } .emp.arme .infoEmp { color: var(--rouge); }
+  .entete-sv { width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .entete-sv .titre { font-weight: 700; font-size: 16px; color: var(--accent); }
+  .demande-sv { width: 100%; font-size: 12px; color: var(--doux); }
+  #enregistrerStuff { margin-top: 6px; } #enregistrerStuff[hidden] { display: none; }
+  /* ── autres vues ── */
+  .vue.pleine { display: none; padding: 18px; overflow: auto; }
+  .vue.pleine.actif { display: block; }
+  .carte { background: var(--panneau); border: 1px solid var(--bord); border-radius: 10px; padding: 16px; max-width: 1200px; margin: 0 auto; }
+  textarea { font: 12.5px ui-monospace, monospace; height: calc(100vh - 250px); }
+  .modale { position: fixed; inset: 0; background: rgba(6,7,9,.68); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; z-index: 30; padding: 12px; }
+  .modale.ouverte { display: flex; }
+  .modale .carte { width: min(820px, 96vw); max-height: 90vh; overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.55); animation: apparait .14s ease-out; }
+  @keyframes apparait { from { opacity: 0; transform: translateY(6px) scale(.99); } }
+  /* fenêtre d'un emplacement du mannequin : fiche à gauche, choix à droite */
+  .entete-modale { display: flex; align-items: center; gap: 10px; margin: -4px 0 12px; }
+  .entete-modale h2 { margin: 0; }
+  .entete-modale .fermer { margin-left: auto; background: none; border: 0; color: var(--doux); font-size: 22px; line-height: 1; cursor: pointer; padding: 0 4px; }
+  .entete-modale .fermer:hover { color: var(--texte); }
+  .etiquette { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--panneau2); border: 1px solid var(--bord); color: var(--doux); display: inline-flex; align-items: center; gap: 4px; }
+  .etiquette.impose { color: var(--accent2); border-color: color-mix(in srgb, var(--accent2) 50%, transparent); }
+  .bandeau-provisoire { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panneau)); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 8px; padding: 6px 10px; margin-bottom: 10px; }
+  .bandeau-provisoire[hidden] { display: none; }
+  .bandeau-provisoire .point { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s ease-in-out infinite; flex: none; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .zones { margin-top: 12px; }
+  .zonesListe { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 4px; }
+  .zoneSort { display: flex; align-items: center; gap: 10px; background: var(--panneau2); border: 1px solid var(--bord); border-radius: 8px; padding: 6px 10px; }
+  .zoneSort svg { display: block; max-width: 230px; height: auto; }
+  .zoneTxt { font-size: 12px; max-width: 170px; }
+  .compoPano { display: flex; flex-direction: column; margin-top: 6px; }
+  .compoPano > div { display: flex; align-items: center; gap: 8px; padding: 3px 4px; border-radius: 6px; }
+  .compoPano > div[data-item] { cursor: pointer; } .compoPano > div:hover { background: #2b303a; }
+  .compoPano img { width: 26px; height: 26px; object-fit: contain; flex: none; }
+  .compoPano .nomPano { color: var(--texte); font-size: 12.5px; }
+  .compoPano .catPano { margin-left: auto; color: var(--doux); font-size: 11.5px; white-space: nowrap; }
+  .compoPano .courant .nomPano { color: var(--accent); font-weight: 600; }
+  .compoPano .porte .nomPano::after { content: " ✓"; color: var(--accent2); }
+  .statutImp { font-size: 11.5px; color: var(--accent2); opacity: 0; transition: opacity .3s; }
+  .statutImp.vu { opacity: 1; }
+  .etiquette.impose svg { width: 10px; height: 10px; fill: var(--accent2); }
+  .imp { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 700px) { .imp { grid-template-columns: 1fr; } }
+  .fiche { background: var(--panneau2); border: 1px solid var(--bord); border-radius: 10px; padding: 12px; min-height: 120px; }
+  .fiche .tete { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+  .fiche .icoFiche { width: 58px; height: 58px; object-fit: contain; flex: none; border-radius: 9px; background: radial-gradient(circle at 50% 40%, #343a46, #1d2027); padding: 3px; }
+  .fiche .titre { font-weight: 700; font-size: 15px; color: var(--accent); }
+  .fiche .lignes { display: flex; flex-direction: column; border-top: 1px solid var(--bord); padding-top: 6px; }
+  .ls { display: flex; align-items: baseline; gap: 6px; font-size: 13px; padding: 1.5px 0; }
+  .ls .v { min-width: 42px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--cs, var(--texte)); }
+  .ls .n { color: var(--cs, var(--texte)); }
+  .ls.neg .v, .ls.neg .n { color: var(--rouge); }
+  .ls.retiree { opacity: .45; text-decoration: line-through; }
+  .ls.ajoutee .v, .ls.ajoutee .n { color: var(--accent2); }
+  .ls.amel .v, .ls.amel .n { color: var(--accent); }
+  .ls .q { margin-left: auto; font-size: 10.5px; color: var(--doux); border: 1px solid var(--bord); border-radius: 8px; padding: 0 6px; }
+  .fiche .bloc { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--bord); font-size: 12px; color: var(--doux); }
+  .fiche .bloc b { color: var(--texte); font-weight: 600; margin-right: 4px; }
+  .vide-fiche { color: var(--doux); font-size: 12.5px; text-align: center; padding: 38px 10px; }
+  .choix select { margin-bottom: 2px; }
+  @media (max-width: 700px) {
+    header { gap: 10px; padding: 0 10px; }
+    header h1 { font-size: 15px; white-space: nowrap; }
+    nav { display: flex; overflow-x: auto; scrollbar-width: none; } nav::-webkit-scrollbar { display: none; }
+    nav button { white-space: nowrap; padding: 6px 8px; }
+    #version { display: none; }
+    #piedVersion { display: block; }
+    /* pas de zoom automatique sur les champs (police ≥ 16 px) ; onglets plus faciles à toucher */
+    input, select, textarea { font-size: 16px; }
+    nav button { padding: 9px 12px; }
+    .vue.pleine { padding: 10px max(10px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+    .carte { padding: 12px; }
+    /* onglet Objets : une fiche compacte par objet au lieu d'un tableau à 6 colonnes trop large */
+    #objets table, #objets tbody { display: block; }
+    #objets thead, #tableObjets td:nth-child(6) { display: none; }
+    #tableObjets tr { display: grid; grid-template-columns: auto auto 1fr; gap: 2px 10px; padding: 8px 2px; border-bottom: 1px solid #252932; }
+    #tableObjets td { padding: 0; border: 0; min-width: 0; }
+    #tableObjets td:nth-child(1), #tableObjets td:nth-child(5) { grid-column: 1 / -1; }
+    #tableObjets td:nth-child(2), #tableObjets td:nth-child(3), #tableObjets td:nth-child(4) { font-size: 11.5px; color: var(--doux); }
+    #tableObjets td:nth-child(3)::before { content: "niv. "; }
+    #tableObjets td:nth-child(4) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* tableaux des onglets de détail : défilement dans leur cadre plutôt que hors de l'écran */
+    .detail { overflow-x: auto; }
+    /* mannequin : la colonne centrale se resserre et les cases restent dans l'écran */
+    .pantin { grid-template-columns: var(--case) minmax(0, 1fr) var(--case); gap: 10px 12px; margin-left: 10px; margin-right: 10px; }
+    .modale .carte { width: 100%; max-height: 100%; }
+    .rangee-dofus { gap: 8px; }
+    .rangee-dofus .case { width: min(var(--case), calc((100vw - 68px) / 6)); height: min(var(--case), calc((100vw - 68px) / 6)); }
+  }
+  @media (max-width: 1250px) { body { overflow: auto; } #optimiser, #sauvegardes { grid-template-columns: 1fr; height: auto; } .vue.actif { height: auto; } .col { border-right: 0; border-bottom: 1px solid var(--bord); } }
+</style>
+<link rel="stylesheet" href="autonome.css">
+</head>
+<body>
+<button id="boutonReset" class="bouton-reset" title="Tout réinitialiser : demande, objets imposés et exclus, sorts cochés (les règles et les données ne sont pas touchées)" aria-label="Tout réinitialiser"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.34-5.66M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tout réinitialiser ?</span></button>
+<header>
+  <button id="boutonMaj" class="bouton-maj" title="Mettre à jour le site" aria-label="Mettre à jour le site"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <h1>Panoplie<span>+</span></h1>
+  <nav>
+    <button data-vue="optimiser" class="actif">Optimiser</button>
+    <button data-vue="sauvegardes">Sauvegardes</button>
+    <button data-vue="objets">Objets</button>
+    <button data-vue="regles">Règles</button>
+    <button data-vue="import">Import</button>
+  </nav>
+  <div id="version">…</div><button class="lien-mentions" id="lienMentions">Mentions légales</button>
+</header>
+
+<!-- ═════════════════ Optimiser ═════════════════ -->
+<section id="optimiser" class="vue actif">
+  <!-- colonne gauche : la demande -->
+  <div class="col" id="demande">
+    <h2>Demande</h2>
+    <label>Éléments joués <span class="aide">(dégâts par PA)</span></label>
+    <div class="elements" id="elements">
+      <button data-el="feu" style="--c:var(--feu)">Feu</button><button data-el="eau" style="--c:var(--eau)">Eau</button>
+      <button data-el="terre" style="--c:var(--terre)">Terre</button><button data-el="air" style="--c:var(--air)">Air</button>
+      <button data-el="neutre" style="--c:var(--neutre)">Neutre</button>
+    </div>
+    <p class="aide" id="noteSorts" hidden></p>
+    <div id="modeElements" hidden>
+      <div class="radios"><label><input type="radio" name="mode" value="equilibre" checked> Équilibré <span class="aide">(maximise le plus faible)</span></label>
+      <label><input type="radio" name="mode" value="pondere"> Pondéré</label></div>
+      <div id="poidsElements" class="mins" hidden></div>
+    </div>
+    <label>Bonus à maximiser ensuite <span class="aide">(par ordre de priorité)</span></label>
+    <select id="ajoutBonus"><option value="">+ Ajouter un bonus…</option></select>
+    <div class="puces" id="listeBonus"></div>
+    <div class="l2" style="grid-template-columns:1fr 70px;align-items:center;margin-top:4px" id="ligneTolerance">
+      <span class="aide">Objectif principal sacrifiable pour les bonus (%)</span><input id="tolerance" type="number" min="0" max="50" step="0.5" value="2">
+    </div>
+    <p class="aide" id="aideObjectif"></p>
+    <div class="l3" style="grid-template-columns:repeat(4,1fr);margin-top:6px">
+      <div><label>Niveau</label><input id="niveau" type="number" min="1" max="200" value="200" placeholder="200" title="Vide = niveau 200"></div>
+      <div><label>PA min</label><input id="minPA" type="number" value="12" min="7" max="12" placeholder="12" title="Vide = 12 PA minimum"></div>
+      <div><label>PM min</label><input id="minPM" type="number" value="6" min="3" max="6" placeholder="6" title="Vide = 6 PM minimum"></div>
+      <div><label title="% Critique minimum">Crit % min</label><input id="minCrit" type="number" value="0" min="0" max="100" placeholder="—"></div>
+    </div>
+    <div class="l3 ligne-max" style="grid-template-columns:repeat(4,1fr);margin-top:4px" title="Maximums : vide = sans limite">
+      <div title="Niveau minimum des objets d'équipement (coiffe, cape, amulette, anneaux, ceinture, bottes, arme, bouclier) : écarte les objets trop bas niveau et accélère le calcul. Dofus, trophées, familiers et montures ne sont pas filtrés ; les objets imposés passent toujours. Vide = niveau − 10 (190 au niveau 200), 0 = aucun filtre."><label>Objets niv. min</label><input id="nivMinObjets" type="number" min="0" max="200" placeholder="190"></div>
+      <div><label>PA max</label><input id="maxPA" type="number" min="7" max="12" placeholder="—"></div>
+      <div><label>PM max</label><input id="maxPM" type="number" min="3" max="6" placeholder="—"></div>
+      <div><label title="% Critique maximum">Crit % max</label><input id="maxCrit" type="number" min="0" max="100" placeholder="—"></div>
+    </div>
+    <div id="autresMinimums"></div>
+    <div class="aide" id="nbMinimums"></div>
+    <details class="groupe" id="groupeIE"><summary>Imposer ou exclure des objets <span class="aide" id="resumeIE"></span><button class="vider" id="viderIE" hidden title="Retirer tous les objets et panoplies imposés et exclus">tout vider</button></summary>
+      <div class="bloc-ie impose">
+        <div class="titre-ie">Imposer<button class="vider" id="viderImposes" hidden title="Retirer tous les objets et panoplies imposés">vider</button></div>
+        <label>Objets <span class="aide">(clique sur un emplacement du mannequin)</span></label>
+        <div class="puces" id="objetsImposes"></div>
+        <label>Panoplies complètes</label>
+        <div class="sel" id="selPanoImp"></div>
+        <div class="puces" id="panosImposees"></div>
+      </div>
+      <div class="bloc-ie exclu">
+        <div class="titre-ie">Exclure<button class="vider" id="viderExclus" hidden title="Retirer tous les objets et panoplies exclus">vider</button></div>
+        <label>Objets</label>
+        <div class="sel" id="selObjExc"></div>
+        <div class="puces" id="objetsExclus"></div>
+        <label>Panoplies <span class="aide">(tous leurs objets)</span></label>
+        <div class="sel" id="selPanoExc"></div>
+        <div class="puces" id="panosExclues"></div>
+      </div>
+      <p class="aide" style="margin:6px 0 0">Tout est mémorisé dans le navigateur. Imposer retire des exclusions, et inversement.</p>
+    </details>
+    <div class="l2" style="margin-top:8px;align-items:center"><label style="margin:0">Dracorunes max sur le stuff</label>
+      <input id="dracoMax" type="number" min="0" max="9" placeholder="∞" title="Vide = sans limite, 0 = aucune Dracorune"></div>
+    <div id="categoriesActivables" class="cases-cat" title="Exclus par défaut : coche pour les autoriser dans le stuff"></div>
+    <div class="barre-bas">
+      <button class="principal" id="calculer">Calculer le stuff</button>
+      <div id="progression" hidden><div class="barre"><i></i></div><button class="second" id="arreter" title="Garde le meilleur stuff déjà trouvé">Arrêter</button></div>
+      <div id="etat"></div>
+      <button class="second" id="enregistrerStuff" hidden title="Garder ce stuff dans l'un des 8 emplacements de l'onglet Sauvegardes">Enregistrer ce stuff…</button>
+      <details id="detailsJournal" hidden><summary>Journal du calcul</summary><div class="journal" id="journal"></div></details>
+    </div>
+  </div>
+
+  <!-- colonne 2 : sorts de la classe (cochés = utilisés par l'optimiseur) -->
+  <div class="col" id="colSorts">
+    <h2>Sorts de classe</h2>
+    <div id="sorts"></div>
+  </div>
+
+  <!-- colonne centrale : indicateurs + pantin -->
+  <div class="col centre" id="centre">
+    <div class="bandeau-provisoire" id="bandeauProvisoire" hidden><span class="point"></span>Stuff provisoire · affinage en cours, le résultat final le remplacera</div>
+    <div class="kpis" id="kpis"></div>
+    <div id="cartePerso" class="carte-perso" hidden></div>
+    <div class="pantin" id="pantin"></div>
+    <div class="rangee" id="rangeeBas"></div>
+    <div class="lib">Dofus</div>
+    <div class="rangee rangee-dofus" id="rangeeDofus"></div>
+    <div class="legende">
+      <span><i style="background:var(--feu)"></i>Dracorune (couleur de l'élément ; <i style="background:#111;border:1px solid #cfcfcf"></i>Ébène, <i style="background:#eee"></i>Ivoire)</span>
+      <span><b style="color:var(--accent)">PA/PM</b> exo</span>
+      <span><b style="color:#8fa7d8">TD</b> Ta Do Per So</span>
+      <span><b style="color:#d88fb8">PC</b> Pata Cri</span>
+      <span><b style="color:#9fd8a3">PDC</b> Pata Do Cri</span>
+      <span><b style="color:var(--accent)">PO</b> exo Portée</span>
+    </div>
+  </div>
+
+  <!-- colonne droite : détails -->
+  <div class="col" id="details">
+    <div class="onglets" id="ongletsDetails">
+      <button data-d="degats" class="actif">Dégâts</button>
+      <button data-d="panoplies">Panoplies</button>
+      <button data-d="survie">Survie</button>
+      <button data-d="liste">Objets</button>
+      <button data-d="stats">Toutes les stats</button>
+      <button data-d="perso">Personnage</button>
+      <button data-d="alternatives">Alternatives</button>
+    </div>
+    <div id="detail" class="detail"><p class="aide">Lance un calcul pour voir le détail.</p></div>
+  </div>
+</section>
+
+<!-- ═════════════════ Sauvegardes ═════════════════ -->
+<!-- 8 emplacements, comme les sauvegardes d'un vieux jeu : instantanés de calculs, en lecture seule -->
+<section id="sauvegardes" class="vue">
+  <div class="col">
+    <h2>Sauvegardes</h2>
+    <div class="emplacements" id="emplacements"><p class="aide">Chargement…</p></div>
+    <p class="aide" style="margin-top:10px">Chaque emplacement garde un stuff calculé tel quel : objets, stats et détail du calcul. Pour en ajouter un, lance un calcul dans l'onglet Optimiser puis « Enregistrer ce stuff… ».</p>
+    <div id="actionsSv" style="margin-top:10px" hidden><button class="second danger" id="effacerSv">Effacer cet emplacement</button></div>
+  </div>
+  <div class="col centre">
+    <div class="entete-sv" id="enteteSv"></div>
+    <div class="demande-sv" id="demandeSv"></div>
+    <div class="kpis" id="svKpis"></div>
+    <div id="svCartePerso" class="carte-perso" hidden></div>
+    <div class="pantin" id="svPantin"></div>
+    <div class="rangee" id="svRangeeBas"></div>
+    <div class="lib" id="svLibDofus" hidden>Dofus</div>
+    <div class="rangee rangee-dofus" id="svRangeeDofus"></div>
+  </div>
+  <div class="col">
+    <div class="onglets" id="ongletsSv">
+      <button data-d="degats" class="actif">Dégâts</button>
+      <button data-d="panoplies">Panoplies</button>
+      <button data-d="survie">Survie</button>
+      <button data-d="liste">Objets</button>
+      <button data-d="stats">Toutes les stats</button>
+      <button data-d="perso">Personnage</button>
+    </div>
+    <div id="svDetail" class="detail"><p class="aide">Choisis un emplacement pour voir son stuff.</p></div>
+  </div>
+</section>
+
+<!-- ═════════════════ Objets ═════════════════ -->
+<section id="objets" class="vue pleine">
+  <div class="carte">
+    <h2>Objets</h2>
+    <div class="l3">
+      <div><label>Nom</label><input id="rechNom" placeholder="ex. Allister"></div>
+      <div><label>Catégorie</label>
+        <select id="rechCat"><option value="">Toutes</option>
+          <option>coiffe</option><option>cape</option><option>amulette</option><option>anneau</option>
+          <option>ceinture</option><option>bottes</option><option>arme</option><option>bouclier</option>
+          <option>dofus</option><option>familier</option><option>montilier</option><option>monture</option>
+          <option>trophee</option><option>prysmaradite</option></select></div>
+      <div><label>Niveau max</label><input id="rechNiv" type="number" value="200"></div>
+    </div>
+    <table style="margin-top:12px"><thead><tr><th>Objet</th><th>Catégorie</th><th class="n">Niv.</th><th>Panoplie</th><th>Stats principales</th><th class="n">Variantes</th></tr></thead>
+    <tbody id="tableObjets"></tbody></table>
+  </div>
+</section>
+
+<!-- ═════════════════ Règles ═════════════════ -->
+<section id="regles" class="vue pleine">
+  <div class="carte">
+    <h2>Règles du projet</h2>
+    <p class="aide">Tes modifications sont enregistrées à part (local/regles_locales.json) : les mises à jour du code ne les écrasent jamais. Après enregistrement, relance l'import pour les appliquer à la base.</p>
+    <textarea id="texteRegles" spellcheck="false"></textarea>
+    <div style="display:flex; gap:10px; margin-top:10px; align-items:center">
+      <button class="second" id="enregistrerRegles">Enregistrer</button>
+      <button class="second" id="reinitRegles">Revenir aux règles par défaut</button>
+      <span id="msgRegles" class="aide"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════ Import ═════════════════ -->
+<section id="import" class="vue pleine">
+  <div class="carte">
+    <h2>Import des données du jeu</h2>
+    <p class="aide">Télécharge les dernières données du jeu (version 3.8), recharge la base, les variantes et les images. À relancer à chaque patch ou après une modification des règles.</p>
+    <button class="second" id="lancerImport">Lancer l'import</button>
+    <div class="journal" id="journalImport" hidden style="max-height:300px"></div>
+    <details style="margin-top:14px"><summary>Dernier rapport d'import</summary><pre class="journal" id="rapport" style="max-height:60vh"></pre></details>
+  </div>
+</section>
+
+<div id="infobulle"></div>
+<footer id="piedVersion"><span id="piedTexte"></span> · <button class="lien-mentions" id="lienMentionsPied" style="margin:0">Mentions légales</button></footer>
+<div class="modale" id="modale"><div class="carte" id="modaleContenu"></div></div>
+
+<script>
+// ── tout réinitialiser : demande, objets imposés et exclus, sorts cochés, classe, bonus… (mémoire du navigateur).
+// Les règles, tes réglages locaux et les données du jeu ne sont pas touchés. Placé en tête du script et sans
+// dépendance : il marche même si une valeur mémorisée abîmée empêche le reste de la page de se charger.
+(() => {
+  const b = document.getElementById("boutonReset"); let minuterie = null;
+  const desarmer = () => { b.classList.remove("arme"); clearTimeout(minuterie); };
+  b.onclick = async () => {
+    if (!b.classList.contains("arme")) {
+      b.classList.add("arme"); minuterie = setTimeout(desarmer, 4000); return;
+    }
+    desarmer();
+    try { if (TACHE) await fetch(`/api/taches/${TACHE}/arreter`, {method: "POST"}); } catch (e) {}   // calcul en cours
+    try {
+      localStorage.clear();
+      // page vide après réinitialisation : aucun élément choisi, niveau et minimums PA / PM / Critique sans valeur
+      localStorage.setItem("elements", "[]"); localStorage.setItem("niveau", '""'); localStorage.setItem("tolerance", '""');
+      localStorage.setItem("minimums_v2", JSON.stringify({actionPoints: "", movementPoints: "", criticalHit: ""}));
+    } catch (e) {}
+    location.reload();
+  };
+})();
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+let NOMS = {}, RESULTAT = null, ONGLET = "degats";
+// zones d'affichage d'un stuff : le calcul en cours (onglet Optimiser) ou un stuff sauvegardé (lecture seule)
+const ZONE_CALCUL = {kpis: "#kpis", carte: "#cartePerso", pantin: "#pantin", bas: "#rangeeBas", dofus: "#rangeeDofus", detail: "#detail", lecture: false};
+const ZONE_SV = {kpis: "#svKpis", carte: "#svCartePerso", pantin: "#svPantin", bas: "#svRangeeBas", dofus: "#svRangeeDofus", detail: "#svDetail", lecture: true};
+let SAUVEGARDE = null, ONGLET_SV = "degats";             // stuff sauvegardé affiché (instantané complet) et son onglet
+// ordre d'affichage des caractéristiques dans les fiches (proche du jeu) ; les autres suivent dans l'ordre de /api/stats
+const ORDRE_STATS = ["vitality", "wisdom", "strength", "intelligence", "chance", "agility", "damagePercent", "criticalHit",
+  "actionPoints", "movementPoints", "range", "maxSummonedCreaturesBoost", "apReduction", "mpReduction", "DodgeApLostProbability",
+  "DodgeMpLostProbability", "tackleBlock", "tackleEvade", "initiative", "magicFind", "healBonus", "allDamageBonus",
+  "neutralDamageBonus", "earthDamageBonus", "fireDamageBonus", "waterDamageBonus", "airDamageBonus", "criticalDamageBonus",
+  "pushDamageBonus", "dealtDamageMultiplierSpells", "dealtDamageMultiplierWeapon", "dealtDamageMultiplierMelee",
+  "dealtDamageMultiplierDistance"];
+const panosImposees = new Map(lireMemo("panoplies_imposees", []));    // panoplies complètes imposées (id → nom)
+const panosExclues = new Map(lireMemo("panoplies_exclues", []));      // id → {nom, items: [ids]}
+// objets imposés depuis le mannequin : emplacement -> {id, nom, niveau, icone_id, categorie, dracorune, amelioration, …}
+// dracorune / amelioration : null = libre (l'optimiseur choisit), "aucune", ou la valeur imposée
+let IMPOSES = lireMemo("imposes_mannequin", {});
+if (!IMPOSES || typeof IMPOSES !== "object" || Array.isArray(IMPOSES)) IMPOSES = {};
+const objetsExclus = new Map(lireMemo("objets_exclus", []));       // « je n'ai pas cet objet », mémorisés
+// demande et objets imposés du stuff affiché (RESULTAT) : pas ceux d'un calcul qui échoue, ni les réglages changés depuis
+let DERNIERE_DEMANDE = null, IMPOSES_CALCUL = {};
+let TACHE = null, ALTERNATIVES = null, ENVOI_ALTERNATIVES = null;
+const api = async (url, opts) => {
+  const r = await fetch(url, opts);
+  if (!r.ok) {
+    const d = (await r.json().catch(() => ({}))).detail;
+    // FastAPI renvoie une liste d'erreurs quand la demande est mal formée (champ vide ou texte dans un nombre…)
+    throw new Error(Array.isArray(d) ? "Demande invalide : " + d.map(x => `${(x.loc || []).slice(1).join(".")} ${x.msg}`).join(" ; ") : d || r.statusText);
+  }
+  return r.headers.get("content-type")?.includes("json") ? r.json() : r.text();
+};
+const nom = c => NOMS[c] || c;
+const fmt = v => typeof v === "number" ? v.toLocaleString("fr-FR", {maximumFractionDigits: 1}) : (v ?? "—");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const icone = (id, cls = "ico") => id ? `<img class="${cls}" src="images/${id}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="${cls}" style="display:inline-block"></span>`;
+const signe = v => (v > 0 ? "+" : "") + v;
+const COUL = {feu: "var(--feu)", eau: "var(--eau)", terre: "var(--terre)", air: "var(--air)", neutre: "var(--neutre)", sorts: "var(--accent)"};
+const DR_ELEM = {ocre: "terre", turquoise: "eau", pourpre: "feu", emeraude: "air"};
+const CLES = ["agility","intelligence","chance","strength","damagePercent","airDamageBonus","fireDamageBonus","waterDamageBonus","earthDamageBonus","neutralDamageBonus","allDamageBonus","criticalHit","criticalDamageBonus","actionPoints","movementPoints","range","dealtDamageMultiplierSpells","vitality","wisdom"];
+// toutes les stats d'un objet, dans l'ordre du jeu (trophées : tacle, fuite, % dommages distance… et pas seulement CLES)
+const toutesCles = st => Object.keys(st || {}).sort((a, b) => { const o = k => { const i = ORDRE_STATS.indexOf(k); return i < 0 ? 999 : i; }; return o(a) - o(b); });
+const tags = (st, cles = CLES) => cles.filter(k => st[k]).map(k => `<span class="tag">${pastille(k)}${signe(st[k])} ${esc(nom(k))}</span>`).join("");
+
+// ── navigation
+$$("nav button").forEach(b => b.onclick = () => {
+  $$("nav button, .vue").forEach(e => e.classList.remove("actif"));
+  b.classList.add("actif"); $("#" + b.dataset.vue).classList.add("actif");
+  if (b.dataset.vue === "regles") chargerRegles();
+  if (b.dataset.vue === "import") chargerRapport();
+  if (b.dataset.vue === "objets" && !$("#tableObjets").children.length) chercherObjets();
+  if (b.dataset.vue === "sauvegardes") chargerEmplacements();
+});
+
+// ── mentions légales : non-affiliation (seule mention du jeu et de son éditeur) et confidentialité ;
+// le texte de confidentialité de l'application reprend celui du Play Store (docs/play_store.md)
+const CONFIDENTIALITE = window.MODE_AUTONOME
+  ? `<p>Panoplie+ fonctionne entièrement dans ton navigateur : les calculs se font sur ton appareil et rien de ce que tu saisis n'est envoyé.</p>
+     <p>Le site ne contient ni publicité, ni outil de mesure d'audience. Il est hébergé par GitHub Pages, seul service contacté, pour télécharger la page. Tes réglages et tes stuffs sauvegardés restent dans ce navigateur et disparaissent si tu effaces les données du site.</p>`
+  : `<p>Ce site tourne sur ton propre serveur. Il ne collecte ni ne partage aucune donnée personnelle et ne contient ni publicité, ni outil de mesure d'audience, ni service tiers : la page ne contacte que ce serveur.</p>
+     <p>Tes choix (demande, objets imposés et exclus, sorts cochés) restent dans ton navigateur ; « Tout réinitialiser » les efface. Les stuffs sauvegardés et tes réglages de règles sont gardés sur le serveur, dans le dossier <code>local/</code>. Seuls l'import des données et la mise à jour du site se connectent à Internet (GitHub), depuis le serveur.</p>`;
+function ouvrirMentions() {
+  $("#modaleContenu").innerHTML = `<div class="entete-modale"><h2>Mentions légales</h2><button class="fermer" title="Fermer">×</button></div>
+    <div class="mentions">
+      <p><b>Panoplie+</b> calcule le meilleur stuff pour ton niveau et tes éléments.</p>
+      <p>Application non officielle, sans lien avec Ankama. DOFUS est une marque d'Ankama.</p>
+      <h3>Confidentialité</h3>${CONFIDENTIALITE}
+    </div>`;
+  $("#modale").classList.add("ouverte");
+  $("#modaleContenu .fermer").onclick = () => $("#modale").classList.remove("ouverte");
+}
+$("#lienMentions").onclick = ouvrirMentions; $("#lienMentionsPied").onclick = ouvrirMentions;
+
+async function init() {
+  try { const m = await api("/api/meta"); $("#version").textContent = `Données ${m.version_jeu} · ${m.compteurs.items} objets · code v${m.version_code}`;
+    $("#piedTexte").textContent = $("#version").textContent;   // la version reste visible sur téléphone
+    if (m.fils_calcul) $("#version").title = `Calculs en parallèle sur ${m.fils_calcul} cœur${m.fils_calcul > 1 ? "s" : ""}`; }
+  catch (e) { $("#version").textContent = "Base vide : lance l'import"; }
+  try { (await api("/api/stats")).forEach(s => { NOMS[s.code] = s.nom; if (!ORDRE_STATS.includes(s.code)) ORDRE_STATS.push(s.code); }); } catch (e) {}
+  dessinerPantin(RESULTAT);                              // après un import, le stuff affiché reste sur le mannequin
+}
+
+// ── objectif : éléments joués + bonus, mémorisés dans le navigateur
+const ELEMS_NOMS = {feu: "Feu", eau: "Eau", terre: "Terre", air: "Air", neutre: "Neutre", sorts: "Sorts cochés"};
+let ELEMS = [], BONUS = [], POIDS_EL = {};                 // aucun élément par défaut (comme après « Tout réinitialiser »)
+function lireMemo(cle, defaut) { try { const v = localStorage.getItem(cle); return v ? JSON.parse(v) : defaut; } catch (e) { return defaut; } }
+function ecrireMemo(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+function majObjectif() {
+  $$("#elements button").forEach(b => b.classList.toggle("actif", ELEMS.includes(b.dataset.el)));
+  $("#modeElements").hidden = ELEMS.length < 2;
+  const pondere = $("input[name=mode]:checked").value === "pondere";
+  $("#poidsElements").hidden = !pondere || ELEMS.length < 2;
+  $("#poidsElements").innerHTML = ELEMS.map(e => `<label>${ELEMS_NOMS[e]} (poids)</label><input type="number" min="0" step="0.5" data-poids="${e}" value="${POIDS_EL[e] ?? 1}">`).join("");
+  $$("#poidsElements input").forEach(i => i.oninput = () => { POIDS_EL[i.dataset.poids] = +i.value; ecrireMemo("poids_el", POIDS_EL); });
+  $("#listeBonus").innerHTML = BONUS.map((c, i) => `<span class="puce"><span class="ordre">${i + 1}</span>${pastille(c)}${esc(nom(c))}<b data-i="${i}">×</b></span>`).join("");
+  $$("#listeBonus b").forEach(b => b.onclick = () => { BONUS.splice(+b.dataset.i, 1); ecrireMemo("bonus", BONUS); majObjectif(); });
+  $("#ligneTolerance").style.display = BONUS.length && ELEMS.length ? "" : "none";
+  $("#aideObjectif").textContent = !ELEMS.length && !BONUS.length ? "Choisis au moins un élément ou un bonus."
+    : !ELEMS.length ? "Sans élément, les bonus sont l'objectif principal."
+    : ELEMS.length > 1 ? (pondere ? "Moyenne pondérée des dégâts par PA des éléments." : "Le stuff maximise les dégâts de l'élément le plus faible.") : "";
+  ecrireMemo("elements", ELEMS); ecrireMemo("mode_el", $("input[name=mode]:checked").value);
+}
+$$("#elements button").forEach(b => b.onclick = () => {
+  const e = b.dataset.el; ELEMS = ELEMS.includes(e) ? ELEMS.filter(x => x !== e) : [...ELEMS, e]; majObjectif();
+});
+$$("input[name=mode]").forEach(r => r.onchange = majObjectif);
+$("#ajoutBonus").onchange = () => { const c = $("#ajoutBonus").value; if (c && !BONUS.includes(c)) { BONUS.push(c); ecrireMemo("bonus", BONUS); } $("#ajoutBonus").value = ""; majObjectif(); };
+// niveau minimum des objets : vide = niveau − 10 (affiché en grisé), mémorisé comme les autres champs
+const majNivMinObjets = () => { $("#nivMinObjets").placeholder = Math.max(0, (+$("#niveau").value || 200) - 10); };
+$("#nivMinObjets").value = lireMemo("niveau_min_objets", "");
+$("#nivMinObjets").oninput = () => ecrireMemo("niveau_min_objets", $("#nivMinObjets").value);
+$("#niveau").addEventListener("input", majNivMinObjets);
+$("#tolerance").oninput = () => ecrireMemo("tolerance", $("#tolerance").value === "" ? "" : +$("#tolerance").value);
+
+// ── minimums (depuis les règles), mémorisés dans le navigateur
+async function chargerMinimums() {
+  let memo = {};
+  try { memo = JSON.parse(localStorage.getItem("minimums_v2") || "{}"); } catch (e) {}
+  const memoMax = lireMemo("maximums", {});
+  for (const [id, code] of [["#minPA", "actionPoints"], ["#minPM", "movementPoints"], ["#minCrit", "criticalHit"]])
+    if (memo[code] !== undefined) $(id).value = memo[code];
+  for (const [id, code] of [["#maxPA", "actionPoints"], ["#maxPM", "movementPoints"], ["#maxCrit", "criticalHit"]])
+    if (memoMax[code] !== undefined) $(id).value = memoMax[code];
+  { const n = lireMemo("niveau", null); if (n !== null) $("#niveau").value = n; }
+  majNivMinObjets();
+  ELEMS = lireMemo("elements", []); BONUS = lireMemo("bonus", []); POIDS_EL = lireMemo("poids_el", {});
+  const mode = lireMemo("mode_el", "equilibre"); $$("input[name=mode]").forEach(r => r.checked = r.value === mode);
+  $$("#elements button").forEach(b => b.classList.toggle("actif", ELEMS.includes(b.dataset.el)));   // affiché tout de suite
+  try {
+    const m = await api("/api/minimums");
+    GROUPES_STATS = m.groupes;                     // familles de stats (onglet Toutes les stats)
+    $("#autresMinimums").innerHTML = m.groupes.map(g => `<details class="groupe"><summary>${esc(g.nom)}</summary><div class="mins minmax">
+      <span></span><span class="entete">min</span><span class="entete">max</span>
+      ${g.minimums.map(x => `<label for="min_${x.code}">${pastille(x.code)}${esc(x.libelle)}</label><input id="min_${x.code}" data-code="${x.code}" type="number" placeholder="—" value="${memo[x.code] ?? ""}">${
+        x.special ? `<span></span>` : `<input id="max_${x.code}" data-max="${x.code}" type="number" placeholder="—" title="Maximum (vide = sans limite)" value="${memoMax[x.code] ?? ""}">`}`).join("")}
+      </div></details>`).join("");
+    $("#ajoutBonus").innerHTML = `<option value="">+ Ajouter un bonus…</option>` + m.groupes.map(g =>
+      `<optgroup label="${esc(g.nom)}">${g.minimums.filter(x => !x.special).map(x => `<option value="${x.code}">${esc(x.libelle)}</option>`).join("")}</optgroup>`).join("");
+    const actives = lireMemo("categories_activees", []);       // trophées, prysmaradites : exclus par défaut
+    $("#categoriesActivables").innerHTML = Object.entries(m.categories_activables || {}).map(([c, n]) =>
+      `<label><input type="checkbox" data-categorie="${esc(c)}" ${actives.includes(c) ? "checked" : ""}> ${esc(n)}</label>`).join("");
+    $$("#categoriesActivables input").forEach(i => i.onchange = () => ecrireMemo("categories_activees", categoriesActivees()));
+    $("#tolerance").value = lireMemo("tolerance", m.tolerance_bonus_pct); $("#tolerance").placeholder = m.tolerance_bonus_pct;
+    majObjectif();
+    const maj = () => { const n = $$("#autresMinimums input[data-code]").filter(i => i.value !== "").length, nx = $$("#autresMinimums input[data-max]").filter(i => i.value !== "").length;
+      $("#nbMinimums").textContent = [n ? `${n} autre(s) minimum(s)` : "", nx ? `${nx} maximum(s)` : ""].filter(Boolean).join(" · ") + (n || nx ? " actif(s)" : ""); };
+    $$("#autresMinimums input").forEach(i => i.addEventListener("input", maj)); maj();
+    $$("#autresMinimums details").forEach(d => { if ([...d.querySelectorAll("input")].some(i => i.value !== "")) d.open = true; });
+  } catch (e) {}
+}
+
+let GROUPES_STATS = [];
+// stats rangées par familles (mêmes familles que les minimums) ; PA et PM avec les ressources de tour, Critique avec les
+// Dommages Critiques ; une stat hors familles va dans « Autres »
+function statsParFamille(codes) {
+  const place = {actionPoints: "range", movementPoints: "range", criticalHit: "criticalDamageBonus"};
+  const familles = GROUPES_STATS.filter(g => g.nom !== "Autres").map(g => ({nom: g.nom, codes: g.minimums.map(x => x.code)}));
+  const famille = c => familles.find(f => f.codes.includes(place[c] || c));
+  const res = familles.map(f => ({nom: f.nom, codes: []})), autres = {nom: "Autres", codes: []};
+  for (const c of codes) { const f = famille(c); (f ? res[familles.indexOf(f)] : autres).codes.push(c); }
+  const rang = (f, c) => { const i = f.codes.indexOf(place[c] || c); return i < 0 ? 999 : i + (place[c] ? -0.5 : 0); };
+  for (const [k, g] of res.entries()) g.codes.sort((a, b) => rang(familles[k], a) - rang(familles[k], b) || nom(a).localeCompare(nom(b)));
+  autres.codes.sort((a, b) => nom(a).localeCompare(nom(b)));
+  return [...res, autres].filter(g => g.codes.length);
+}
+function categoriesActivees() { return $$("#categoriesActivables input:checked").map(i => i.dataset.categorie); }
+
+// ── imposer / exclure (menu de gauche) : sélecteurs avec liste déroulante. Les éléments déjà dans la liste ne sont
+// plus proposés ; ceux de la liste opposée sont signalés (« imposée », « exclu ») et y passent si on les choisit.
+let minuteur;
+function selecteur(hote, {placeholder, chercher, pris, etiquette, choisir}) {
+  hote.innerHTML = `<input placeholder="${esc(placeholder)}" autocomplete="off"><div class="choixObjets" hidden></div>`;
+  const inp = hote.querySelector("input"), l = hote.querySelector(".choixObjets");
+  let res = [], i_ = -1, n_ = 0, minut;
+  const fermer = () => { l.hidden = true; i_ = -1; };
+  const surligner = () => l.querySelectorAll("[data-id]").forEach((d, k) => d.classList.toggle("choisi", k === i_));
+  const prendre = r => { n_++; choisir(r); inp.value = ""; fermer(); inp.focus(); };
+  const afficher = () => {
+    const vus = res.filter(r => !pris(r.id));
+    l.innerHTML = vus.map(r => `<div data-id="${r.id}">${r.icone_id != null ? icone(r.icone_id, "") : ""}<span>${esc(r.nom)} <span class="aide">${esc(r.aide || "")}</span></span>${
+      etiquette?.(r.id) ? `<span class="tag-sel ${etiquette(r.id)[0]}">${esc(etiquette(r.id)[1])}</span>` : ""}</div>`).join("")
+      || `<div class="aide" style="cursor:default">${res.length ? "Déjà dans la liste" : "Aucun résultat"}</div>`;
+    l.hidden = false; i_ = vus.length ? 0 : -1; surligner();
+    l.querySelectorAll("[data-id]").forEach(d => d.onmousedown = ev => { ev.preventDefault(); prendre(vus.find(r => r.id === +d.dataset.id)); });
+    l._vus = vus;
+  };
+  inp.addEventListener("input", () => {
+    clearTimeout(minut); const v = inp.value.trim();
+    const n = ++n_;                                    // annule aussi la recherche en route, même si le champ est vidé
+    if (v.length < 2) { fermer(); return; }
+    minut = setTimeout(async () => {
+      let r; try { r = await chercher(v); } catch (e) { return; }
+      if (n !== n_) return;                            // une recherche plus récente est partie
+      res = r; afficher();
+    }, 200);
+  });
+  inp.addEventListener("keydown", ev => {
+    const vus = l._vus || [];
+    if (l.hidden || !vus.length) { if (ev.key === "Escape") fermer(); return; }
+    if (ev.key === "ArrowDown") { i_ = (i_ + 1) % vus.length; surligner(); ev.preventDefault(); }
+    else if (ev.key === "ArrowUp") { i_ = (i_ - 1 + vus.length) % vus.length; surligner(); ev.preventDefault(); }
+    else if (ev.key === "Enter") { if (i_ >= 0) prendre(vus[i_]); ev.preventDefault(); }
+    else if (ev.key === "Escape") fermer();
+  });
+  inp.addEventListener("blur", () => setTimeout(fermer, 120));
+  inp.addEventListener("focus", () => { if (inp.value.trim().length >= 2 && res.length) afficher(); });
+}
+const niveauDemande = () => +$("#niveau").value || 200;
+const chercherObjetsCalc = v => api(`/api/items?q=${encodeURIComponent(v)}&niveau_max=${niveauDemande()}&calcul=true&activees=${categoriesActivees().join(",")}&limite=20`)
+  .then(r => r.map(x => ({id: x.id, nom: x.nom, icone_id: x.icone_id, aide: `${NOMS_CATEGORIES[x.categorie] || x.categorie} · niv. ${x.niveau}${x.panoplie ? " · " + x.panoplie : ""}`})));
+const chercherPanos = v => api(`/api/panoplies?q=${encodeURIComponent(v)}&limite=20`)
+  .then(r => r.map(x => ({id: x.id, nom: x.nom, icone_id: (x.icones || [])[0] ?? null, aide: `${x.nb_items} objets · niv. ${x.niveau ?? "?"}`})));
+const itemsPanosExclues = () => new Set([...panosExclues.values()].flatMap(p => p.items || []));
+const estExclu = id => objetsExclus.has(id) || itemsPanosExclues().has(id);
+function objetImpose(id) { return Object.values(IMPOSES).some(o => o.id === id); }
+selecteur($("#selPanoImp"), {placeholder: "Ajouter une panoplie à imposer…", chercher: chercherPanos,
+  pris: id => panosImposees.has(id), etiquette: id => panosExclues.has(id) ? ["exc", "exclue"] : null,
+  choisir: async r => {
+    panosExclues.delete(r.id); panosImposees.set(r.id, r.nom); majIE();
+    try {                                              // imposée ⇒ ses objets ne sont plus exclus
+      const p = await api(`/api/panoplies/${r.id}`);
+      if (panosImposees.has(r.id)) { (p.items || []).forEach(x => objetsExclus.delete(x.id)); majIE(); }
+    } catch (e) {}
+  }});
+selecteur($("#selObjExc"), {placeholder: "Ajouter un objet à exclure…", chercher: chercherObjetsCalc,
+  pris: id => objetsExclus.has(id), etiquette: id => objetImpose(id) ? ["imp", "imposé"] : itemsPanosExclues().has(id) ? ["exc", "panoplie exclue"] : null,
+  choisir: r => { for (const [c, o] of Object.entries(IMPOSES)) if (o.id === r.id) delete IMPOSES[c];
+                  objetsExclus.set(r.id, r.nom); enregistrerImposes(); majIE(); }});
+selecteur($("#selPanoExc"), {placeholder: "Ajouter une panoplie à exclure…", chercher: chercherPanos,
+  pris: id => panosExclues.has(id), etiquette: id => panosImposees.has(id) ? ["imp", "imposée"] : null,
+  choisir: async r => {
+    panosImposees.delete(r.id); panosExclues.set(r.id, {nom: r.nom, items: []}); majIE();
+    try {                                              // objets de la panoplie : mannequin et fiches les montrent exclus
+      const p = await api(`/api/panoplies/${r.id}`);
+      if (!panosExclues.has(r.id)) return;
+      const ids = (p.items || []).map(x => x.id); panosExclues.set(r.id, {nom: r.nom, items: ids});
+      for (const [c, o] of Object.entries(IMPOSES)) if (ids.includes(o.id)) delete IMPOSES[c];   // exclue ⇒ plus imposée
+      enregistrerImposes(); majIE();
+    } catch (e) {}
+  }});
+function rendrePuces(zone, entrees, retirer, toutRetirer) {
+  zone.innerHTML = entrees.map(([id, n]) => `<span class="puce"><span class="n">${esc(n)}</span><b data-id="${id}" title="Retirer">×</b></span>`).join("")
+    + (entrees.length > 1 ? `<span class="puce tout" title="Tout retirer">tout retirer</span>` : "");
+  zone.querySelectorAll("b").forEach(b => b.onclick = () => retirer(+b.dataset.id));
+  const t = zone.querySelector(".tout"); if (t) t.onclick = toutRetirer;
+}
+function majIE() {                                       // listes, mémoire, mannequin et résumé du menu
+  ecrireMemo("panoplies_imposees", [...panosImposees]); ecrireMemo("panoplies_exclues", [...panosExclues]);
+  ecrireMemo("objets_exclus", [...objetsExclus]);
+  rendrePuces($("#panosImposees"), [...panosImposees], id => { panosImposees.delete(id); majIE(); }, () => { panosImposees.clear(); majIE(); });
+  rendrePuces($("#objetsExclus"), [...objetsExclus], id => { objetsExclus.delete(id); majIE(); }, () => { objetsExclus.clear(); majIE(); });
+  rendrePuces($("#panosExclues"), [...panosExclues].map(([id, p]) => [id, p.nom]), id => { panosExclues.delete(id); majIE(); }, () => { panosExclues.clear(); majIE(); });
+  majResumeIE();
+  dessinerPantin(RESULTAT);
+}
+function majResumeIE() {
+  const nI = Object.keys(IMPOSES).length + panosImposees.size, nE = objetsExclus.size + panosExclues.size;
+  $("#viderImposes").hidden = !nI; $("#viderExclus").hidden = !nE; $("#viderIE").hidden = !(nI || nE);
+  $("#resumeIE").textContent = [nI ? `${nI} imposé${nI > 1 ? "s" : ""}` : "", nE ? `${nE} exclu${nE > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
+}
+// vider d'un clic : objets imposés depuis le mannequin et panoplies complètes, et/ou objets et panoplies exclus
+function viderImposes() { for (const c of Object.keys(IMPOSES)) delete IMPOSES[c]; panosImposees.clear(); ecrireMemo("imposes_mannequin", IMPOSES); }
+function viderExclus() { objetsExclus.clear(); panosExclues.clear(); }
+const sansOuvrir = f => ev => { ev.preventDefault(); ev.stopPropagation(); f(); majIE(); };   // dans le titre : n'ouvre pas le menu
+$("#viderImposes").onclick = sansOuvrir(viderImposes);
+$("#viderExclus").onclick = sansOuvrir(viderExclus);
+$("#viderIE").onclick = sansOuvrir(() => { viderImposes(); viderExclus(); });
+function exclure(id, nom) {                            // depuis les alternatives : « je n'ai pas cet objet »
+  objetsExclus.set(id, nom); majIE();
+  $$("details.groupe").forEach(d => { if (d.querySelector("#objetsExclus")) d.open = true; });
+}
+
+// ── mise à jour du site (bouton discret en haut à gauche) : demande traitée par le service de l'hôte
+const ETATS_MAJ = {aucun: "", demande: "Demande envoyée, prise en charge par le serveur…", en_cours: "Mise à jour en cours…",
+                   termine: "Mise à jour terminée.", echec: "La mise à jour a échoué."};
+async function ouvrirMiseAJour() {
+  let e;
+  try { e = await api("/api/mise_a_jour"); } catch (err) { return; }
+  const version0 = e.version_code, suivie = e.etat === "demande" || e.etat === "en_cours";
+  let fin0 = suivie ? null : e.fin;                     // fin de la mise à jour précédente : la nôtre en aura une autre
+  const rendu = (x, msg = "") => {
+    const actif = x.etat === "demande" || x.etat === "en_cours";
+    $("#modaleContenu").innerHTML = `<div class="entete-modale"><h2>Mise à jour du site</h2><button class="fermer" title="Fermer">×</button></div>
+      <p>Version en service : <b>v${esc(version0)}</b>. La mise à jour récupère la dernière version (GitHub), reconstruit le site
+      et relance l'import si les données ou les règles ont changé. Tes réglages ne sont pas touchés. Le site est indisponible
+      une à quelques minutes pendant la reconstruction.</p>
+      ${x.installe ? "" : `<p class="erreurImp">Bouton pas encore activé sur le serveur. Lance une fois, sur le serveur :<br><code>cd ~/stuffeur && ./installer_bouton_mise_a_jour.sh</code></p>`}
+      ${msg || ETATS_MAJ[x.etat] ? `<p><b>${esc(msg || ETATS_MAJ[x.etat])}</b></p>` : ""}
+      ${x.journal?.length ? `<div class="journalMaj" id="journalMaj">${esc(x.journal.join("\n"))}</div>` : ""}
+      <div class="boutonsImp"><button class="principal" id="lancerMaj" ${!x.installe || actif ? "disabled" : ""}>${actif ? "En cours…" : "Mettre à jour maintenant"}</button></div>`;
+    $("#modale").classList.add("ouverte");
+    $("#modaleContenu .fermer").onclick = () => $("#modale").classList.remove("ouverte");
+    const j = $("#journalMaj"); if (j) j.scrollTop = j.scrollHeight;
+    $("#lancerMaj").onclick = async () => {
+      try { await api("/api/mise_a_jour", {method: "POST"}); } catch (err) { rendu(x, err.message); return; }
+      suivre();
+    };
+  };
+  const suivre = async () => {
+    $("#boutonMaj").classList.add("tourne");
+    while (true) {
+      await new Promise(r => setTimeout(r, 2000));
+      let x;
+      try { x = await api("/api/mise_a_jour"); }
+      catch (err) { rendu({installe: true, etat: "en_cours", journal: []}, "Redémarrage du site…"); continue; }   // site en reconstruction
+      const finie = x.fin && x.fin !== fin0 && (x.etat === "termine" || x.etat === "echec");
+      if (finie && x.etat === "termine") {
+        $("#boutonMaj").classList.remove("tourne");
+        const neuve = x.version_code !== version0;
+        rendu(x, neuve ? `Mise à jour terminée : v${version0} → v${x.version_code}. Rechargement de la page…` : `Déjà à jour (v${x.version_code}).`);
+        if (neuve) setTimeout(() => location.reload(), 2500);
+        return;
+      }
+      if (finie) { $("#boutonMaj").classList.remove("tourne"); fin0 = x.fin; rendu(x); return; }
+      if ($("#modale").classList.contains("ouverte") && $("#lancerMaj")) rendu(x);
+    }
+  };
+  rendu(e);
+  if (suivie) suivre();
+}
+$("#boutonMaj").onclick = ouvrirMiseAJour;
+
+// ── calcul
+$("#calculer").onclick = async () => {
+  const minimums = {};
+  for (const [id, code] of [["#minPA", "actionPoints"], ["#minPM", "movementPoints"], ["#minCrit", "criticalHit"]])
+    minimums[code] = $(id).value === "" ? "" : +$(id).value;     // vide : mémorisé vide
+  const memoMins = {...minimums};
+  const DEFAUTS_VIDES = {actionPoints: 12, movementPoints: 6};        // case vide : 12 PA, 6 PM (comme niveau 200) ;
+  for (const c of Object.keys(minimums))                                // critique vide : pas de minimum
+    if (minimums[c] === "") { if (c in DEFAUTS_VIDES) minimums[c] = DEFAUTS_VIDES[c]; else delete minimums[c]; }
+  $$("#autresMinimums input[data-code]").forEach(i => { if (i.value !== "") minimums[i.dataset.code] = +i.value; });
+  ecrireMemo("minimums_v2", {...minimums, ...memoMins});
+  ecrireMemo("niveau", $("#niveau").value);
+  const maximums = {};
+  for (const [id, code] of [["#maxPA", "actionPoints"], ["#maxPM", "movementPoints"], ["#maxCrit", "criticalHit"]])
+    if ($(id).value !== "") maximums[code] = +$(id).value;
+  $$("#autresMinimums input[data-max]").forEach(i => { if (i.value !== "") maximums[i.dataset.max] = +i.value; });
+  ecrireMemo("maximums", maximums);
+  const coches = sortsCoches();
+  if (!ELEMS.length && !BONUS.length && !coches.length) { $("#etat").className = "erreur"; $("#etat").textContent = "Choisis au moins un élément, un sort ou un bonus."; return; }
+  const demande = {niveau: +$("#niveau").value || 200, elements: ELEMS, mode_elements: $("input[name=mode]:checked").value,
+                   poids_elements: POIDS_EL, bonus: BONUS, categories_activees: categoriesActivees(), tolerance_bonus: $("#tolerance").value === "" ? +($("#tolerance").placeholder || 2) : +$("#tolerance").value, minimums, maximums,
+                   items_imposes: Object.values(IMPOSES).map(o => o.id), items_options: optionsImposes(), panoplies_completes: [...panosImposees.keys()], panoplies_exclues: [...panosExclues.keys()], sorts: coches,
+                   // sans sort coché : sorts tirés au hasard (un par coût 2, 3, 4 PA et par élément), nouveau tirage à chaque calcul
+                   tirage: coches.length ? null : 1 + Math.floor(Math.random() * 2e9),
+                   dracorunes_max: $("#dracoMax").value === "" ? null : +$("#dracoMax").value, exclus: [...objetsExclus.keys()],
+                   niveau_min_objets: $("#nivMinObjets").value === "" ? null : Math.max(0, +$("#nivMinObjets").value)};
+  ecrireMemo("draco_max", $("#dracoMax").value);
+  await executerCalcul(demande);
+};
+// lance un calcul et suit sa progression (stuff provisoire, puis résultat)
+async function executerCalcul(demande) {
+  const classe = CLASSE, imposes = JSON.parse(JSON.stringify(IMPOSES));
+  const recevoir = r => { RESULTAT = r; DERNIERE_DEMANDE = demande; CLASSE_CALCUL = classe; IMPOSES_CALCUL = imposes; ALTERNATIVES = null; afficher(); };
+  $("#enregistrerStuff").hidden = true;
+  $("#calculer").disabled = true; $("#etat").className = ""; $("#etat").textContent = "Envoi…"; $("#detailsJournal").hidden = false;
+  try {
+    await arreterAlternatives();
+    const {tache} = await api("/api/optimiser", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(demande)});
+    TACHE = tache; $("#progression").hidden = false; $("#arreter").disabled = false; $("#arreter").textContent = "Arrêter";
+    let vuProv = -1;                                    // dernier résultat provisoire affiché
+    while (true) {
+      const t = await api(`/api/taches/${tache}?vu=${vuProv}`);
+      if (t.provisoire && t.etat === "en_cours") {        // premier stuff trouvé : affiché sans attendre la fin
+        vuProv = t.n_provisoire; recevoir(t.provisoire);
+      }
+      $("#progression .barre i").style.width = `${Math.round((t.progression || 0) * 100)}%`;
+      $("#etat").textContent = {en_attente: "En attente…", en_cours: `${vuProv >= 0 ? "Stuff provisoire affiché · affinage : " : ""}${t.etape ? (vuProv >= 0 ? t.etape : t.etape[0].toUpperCase() + t.etape.slice(1)) : "Calcul en cours"}… ${Math.round(t.duree)} s`,
+        termine: t.resultat?.arrete ? `Arrêté au bout de ${Math.round(t.resultat.duree_s)} s : meilleur stuff trouvé jusque-là` : `Terminé en ${Math.round(t.resultat?.duree_s ?? t.duree)} s`, erreur: ""}[t.etat] ?? t.etat;
+      $("#journal").textContent = t.journal.join("\n");
+      if (t.etat === "termine") { recevoir(t.resultat); break; }
+      if (t.etat === "erreur") { $("#etat").className = "erreur"; $("#etat").textContent = t.erreur; break; }
+      await new Promise(r => setTimeout(r, 500));
+    }
+  } catch (e) { $("#etat").className = "erreur"; $("#etat").textContent = e.message; }
+  // calcul en erreur : le stuff encore affiché reste enregistrable (sauf provisoire), et n'est plus « en affinage »
+  $("#bandeauProvisoire").hidden = true; $("#enregistrerStuff").hidden = !RESULTAT || !!RESULTAT.provisoire;
+  $("#calculer").disabled = false; $("#progression").hidden = true; TACHE = null;
+}
+$("#arreter").onclick = async () => {
+  if (!TACHE) return;
+  $("#arreter").disabled = true; $("#arreter").textContent = "Arrêt demandé…";
+  try { await api(`/api/taches/${TACHE}/arreter`, {method: "POST"}); } catch (e) {}
+};
+
+// ── pantin
+const DISPOSITION = {        // [colonne, ligne] dans la grille du pantin
+  coiffe: [1, 1], amulette: [1, 2], anneau1: [1, 3], ceinture: [1, 4],
+  cape: [3, 1], arme: [3, 2], anneau2: [3, 3], bottes: [3, 4],
+};
+const LIBELLES = {coiffe: "Coiffe", amulette: "Amulette", anneau1: "Anneau", anneau2: "Anneau", ceinture: "Ceinture",
+                  cape: "Cape", arme: "Arme", bottes: "Bottes", bouclier: "Bouclier", familier: "Familier / monture"};
+// silhouette du mannequin : mage à chapeau pointu, longue robe et bâton (dessin original)
+const SILHOUETTE = `<svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><linearGradient id="silG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a414e"/><stop offset="1" stop-color="#262a33"/></linearGradient></defs>
+  <g fill="url(#silG)" stroke="#4a5262" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- bâton (derrière la main droite), pierre au sommet -->
+    <path d="M150 52 L156 298" fill="none" stroke-width="5"/>
+    <path d="M152 30 C142 36 142 50 152 54 C162 50 162 36 152 30 Z" fill="#2b303a" stroke="#e0a84b" stroke-opacity=".6"/>
+    <!-- longue robe évasée -->
+    <path d="M100 84 C84 84 72 90 68 102 C64 140 58 200 48 296 Q100 304 152 296 C142 200 136 140 132 102 C128 90 116 84 100 84 Z"/>
+    <path fill="none" d="M100 150 L100 296"/>
+    <path fill="#20242c" d="M70 146 Q100 154 130 146 L131 156 Q100 164 69 156 Z"/>
+    <!-- manches larges -->
+    <path d="M70 100 C56 110 48 140 44 176 Q56 186 70 178 C72 156 76 134 80 116 Z"/>
+    <path d="M130 100 C144 110 150 136 152 168 Q140 178 128 172 C126 152 122 132 120 116 Z"/>
+    <circle cx="150" cy="166" r="7"/>
+    <!-- tête et barbe -->
+    <path d="M100 48 C88 48 82 58 82 68 C82 76 86 82 92 86 L100 116 L108 86 C114 82 118 76 118 68 C118 58 112 48 100 48 Z"/>
+    <!-- chapeau pointu à large bord -->
+    <path d="M58 62 Q100 50 142 62 Q100 72 58 62 Z"/>
+    <path d="M78 60 C84 40 96 22 122 8 C110 26 116 42 122 60 Q100 66 78 60 Z"/>
+  </g>
+</svg>`;
+
+const CASES_DOFUS = [1, 2, 3, 4, 5, 6].map(i => "dofus" + i);
+function casesDe(categorie) {                          // emplacements du mannequin où va une catégorie d'objet
+  if (categorie === "anneau") return ["anneau1", "anneau2"];
+  if (["dofus", "trophee", "prysmaradite"].includes(categorie)) return CASES_DOFUS;
+  if (["familier", "montilier", "monture"].includes(categorie)) return ["familier"];
+  return [categorie];
+}
+function categoriesDe(cle) {
+  return cle.startsWith("anneau") ? ["anneau"] : cle.startsWith("dofus") ? ["dofus", "trophee", "prysmaradite"]
+    : cle === "familier" ? ["familier", "montilier", "monture"] : [cle];
+}
+function placer(r, imposes = IMPOSES, attendus = true) {
+  // objets imposés d'abord, dans leur emplacement (attendus : même absents du résultat, en attente du calcul) ; puis les autres objets du résultat dans les emplacements libres
+  const slots = {}, places = new Set();
+  for (const [cle, o] of Object.entries(imposes || {})) {
+    const it = r?.items.find(i => i.id === o.id && !places.has(i));
+    if (it) { slots[cle] = {...it, impose: true}; places.add(it); }
+    else if (attendus) slots[cle] = {id: o.id, nom: o.nom, niveau: o.niveau, icone_id: o.icone_id, categorie: o.categorie, stats: o.stats || {},
+                       dracorune: o.dracorune && o.dracorune !== "aucune" ? o.dracorune : null,
+                       amelioration: o.amelioration && o.amelioration !== "aucune" ? o.amelioration_libelle : null,
+                       amelioration_abrege: o.amelioration_abrege, impose: true, attente: true};
+  }
+  for (const it of r?.items || []) {
+    if (places.has(it)) continue;
+    const libre = casesDe(it.categorie).find(c => !slots[c]);
+    if (libre) slots[libre] = it;
+  }
+  return slots;
+}
+const CADENAS = `<svg viewBox="0 0 16 16" fill="#1a1408"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7zm2 0h4V5a2 2 0 0 0-4 0z"/></svg>`;
+function caseHtml(cle, it, libelle, lecture = false) {
+  if (!it) return `<div class="case" data-cle="${cle}" ${lecture ? "" : `title="Imposer un objet"`}><span class="vide">${esc(libelle)}</span></div>`;
+  let badges = "";
+  if (it.dracorune) {
+    const [code, cible] = it.dracorune.split(":");
+    const el = DR_ELEM[code] || cible || "";
+    const fond = COUL[el] || (code === "ebene" ? "#111" : "#eee"), bord = code === "ebene" ? "#cfcfcf" : "var(--fond)";
+    badges += `<span class="badge b-dr" title="Dracorune ${esc(code)}" style="background:${fond};border-color:${bord}"></span>`;
+  }
+  const a = it.amelioration;
+  const ab = it.amelioration_abrege || {"Ta Do Per So": "TD", "Pata Cri": "PC", "Pata Do Cri": "PDC"}[a];
+  if (a) badges += `<span class="badge b-amel ${{TD: "tdps", PC: "pc", PDC: "pdc"}[ab] || ""}">${ab || a.replace("exo ", "")}</span>`;
+  if (it.impose) badges += `<span class="badge b-imp" title="Objet imposé">${CADENAS}</span>`;
+  const exclu = !lecture && !it.impose && estExclu(it.id);
+  if (exclu) badges += `<span class="badge b-exclu" title="Objet exclu : remplacé au prochain calcul">×</span>`;
+  return `<div class="case pleine ${it.impose ? "imposee" : ""} ${it.attente ? "attente" : ""} ${exclu ? "exclue" : ""}" data-cle="${cle}" data-item="${it.id}">${icone(it.icone_id, "")}${badges}</div>`;
+}
+function dessinerPantin(r, Z = ZONE_CALCUL, imposes = IMPOSES) {
+  // en lecture seule (stuff sauvegardé) : un clic ouvre la fiche de l'objet, sans rien imposer ni exclure
+  const L = Z.lecture, s = placer(r, imposes, !L);
+  // stuff sauvegardé : les objets imposés restent à leur place, mais sans cadenas, cadre ni mention « imposé »
+  if (L) for (const k in s) s[k] = {...s[k], impose: false, attente: false};
+  let h = `<div class="silhouette">${SILHOUETTE}</div>`;
+  for (const [cle, [c, l]] of Object.entries(DISPOSITION))
+    h += `<div style="grid-column:${c};grid-row:${l}">${caseHtml(cle, s[cle], LIBELLES[cle], L)}</div>`;
+  $(Z.pantin).innerHTML = h;
+  $(Z.bas).innerHTML = caseHtml("bouclier", s.bouclier, "Bouclier", L) + caseHtml("familier", s.familier, "Familier / monture", L);
+  $(Z.dofus).innerHTML = [1, 2, 3, 4, 5, 6].map(i => caseHtml("dofus" + i, s["dofus" + i], "libre", L)).join("");
+  $$(`${Z.pantin} .case[data-cle], ${Z.bas} .case[data-cle], ${Z.dofus} .case[data-cle]`).forEach(e => {
+    const it = s[e.dataset.cle];
+    if (it) { e.onmouseenter = ev => toucheRecente() || infobulle(it, ev); e.onmousemove = ev => toucheRecente() || deplacerBulle(ev);
+      e.onmouseleave = () => toucheRecente() || ($("#infobulle").style.display = "none"); appuiLong(e, ev => infobulle(it, ev)); }
+    e.onclick = () => { if (e._appuiLong) { e._appuiLong = false; return; } $("#infobulle").style.display = "none";
+      if (!L) ouvrirCase(e.dataset.cle, it); else if (it) ouvrirObjet(it.id); };
+  });
+  if (!L) majPucesImposes();
+}
+function majPucesImposes() {
+  const zone = $("#objetsImposes");
+  zone.innerHTML = Object.entries(IMPOSES).map(([cle, o]) => `<span class="puce" title="${esc(LIBELLES[cle] || "Dofus / trophée")}">${esc(o.nom)}${
+    o.dracorune && o.dracorune !== "aucune" ? " · " + esc(o.dracorune_libelle || o.dracorune) : ""}${
+    o.amelioration && o.amelioration !== "aucune" ? " · " + esc(o.amelioration_libelle || o.amelioration) : ""}<b data-cle="${cle}">×</b></span>`).join("")
+    || `<span class="aide">aucun</span>`;
+  zone.querySelectorAll("b").forEach(b => b.onclick = () => { delete IMPOSES[b.dataset.cle]; enregistrerImposes(); });
+  majResumeIE();
+}
+function enregistrerImposes() { ecrireMemo("imposes_mannequin", IMPOSES); dessinerPantin(RESULTAT); }
+function optionsImposes() {
+  const o = {};
+  for (const x of Object.values(IMPOSES)) o[x.id] = {dracorune: x.dracorune ?? null, amelioration: x.amelioration ?? null};
+  return o;
+}
+// fenêtre d'un emplacement : fiche de l'objet (aperçu en direct) + choix d'imposition (Dracorune, exo, rune)
+const FICHES = new Map(), OPTIONS_OBJ = new Map();
+// numéro de la dernière fenêtre d'objet ouverte : une réponse arrivée tard (réseau lent, application occupée par un
+// calcul) ne rouvre pas une fenêtre fermée entre-temps et ne remplace pas celle d'un autre objet
+let N_FENETRE = 0;
+const ficheObjet = async id => { if (!FICHES.has(id)) FICHES.set(id, await api(`/api/items/${id}`)); return FICHES.get(id); };
+const optionsObjet = async id => { if (!OPTIONS_OBJ.has(id)) OPTIONS_OBJ.set(id, await api(`/api/items/${id}/options`)); return OPTIONS_OBJ.get(id); };
+const COUL_STAT = {agility: "air", airDamageBonus: "air", strength: "terre", earthDamageBonus: "terre", intelligence: "feu",
+                   fireDamageBonus: "feu", chance: "eau", waterDamageBonus: "eau", neutralDamageBonus: "neutre"};
+// couleur d'une stat : élément (caractéristique, dommages, résistances), puis PA, PM, Portée, Critique, Vitalité, Sagesse
+const COUL_AUTRES = {actionPoints: "var(--pa)", movementPoints: "var(--pm)", range: "var(--po)", criticalHit: "var(--crit)",
+                     criticalDamageBonus: "var(--crit)", vitality: "var(--vita)", wisdom: "var(--sagesse)"};
+function couleurStat(code) {
+  if (COUL_STAT[code]) return COUL[COUL_STAT[code]];
+  if (COUL_AUTRES[code]) return COUL_AUTRES[code];
+  const m = /^(neutral|earth|fire|water|air)Element(ResistPercent|Reduction)$/.exec(code || "");
+  return m ? COUL[{neutral: "neutre", earth: "terre", fire: "feu", water: "eau", air: "air"}[m[1]]] : "";
+}
+const pastille = code => { const c = couleurStat(code); return c ? `<i class="pastille" style="--cs:${c}"></i>` : `<i class="pastille"></i>`; };
+function lignesApercu(f, opts, dr, am) {
+  // lignes de la fiche avec la Dracorune et l'amélioration choisies : retirées (barrées), ajoutées, amélioration
+  const v = opts && dr && dr !== "aucune" ? opts.dracorunes.find(x => x.valeur === dr) : null;
+  const ret = v?.retirees || {}, lignes = [];
+  for (const [k, x] of Object.entries(f.stats || {})) {
+    if (k in ret) {
+      lignes.push({k, v: x, etat: "retiree"});
+      if (x - ret[k]) lignes.push({k, v: x - ret[k], etat: ""});
+    } else lignes.push({k, v: x, etat: ""});
+  }
+  for (const [k, x] of Object.entries(v?.ajoutees || {})) lignes.push({k, v: x, etat: "ajoutee"});
+  const a = opts && am && am !== "aucune" ? opts.ameliorations.find(x => x.valeur === am) : null;
+  if (a) lignes.push({k: a.stat, v: a.valeur_stat, etat: "amel", note: a.libelle.replace("Rune ", "")});
+  const ordre = k => { const i = ORDRE_STATS.indexOf(k); return i < 0 ? 999 : i; };
+  return lignes.sort((x, y) => ordre(x.k) - ordre(y.k) || (x.etat === "retiree" ? -1 : 0));
+}
+const NOMS_CATEGORIES = {coiffe: "Coiffe", cape: "Cape", amulette: "Amulette", anneau: "Anneau", ceinture: "Ceinture",
+  bottes: "Bottes", arme: "Arme", bouclier: "Bouclier", familier: "Familier", montilier: "Montilier", monture: "Monture",
+  dofus: "Dofus", trophee: "Trophée", prysmaradite: "Prysmaradite"};
+function listePanoplie(items, courant, porte = []) {   // objets d'une panoplie : icône, nom, catégorie (et type d'arme)
+  return `<div class="compoPano">${items.map(x => `<div class="${x.id === courant ? "courant" : ""} ${porte.includes(x.id) ? "porte" : ""}" data-item="${x.id}">
+      ${icone(x.icone_id, "")}<span class="nomPano">${esc(x.nom)}</span>
+      <span class="catPano">${esc(NOMS_CATEGORIES[x.categorie] || x.categorie)}${x.categorie === "arme" && x.type_nom ? ` · ${esc(x.type_nom)}` : ""} · niv. ${x.niveau}</span></div>`).join("")}</div>`;
+}
+function ficheHtml(f, opts, dr, am) {
+  const lignes = lignesApercu(f, opts, dr, am);
+  const ligne = l => `<div class="ls ${l.etat} ${l.v < 0 ? "neg" : ""}" ${couleurStat(l.k) && !l.etat ? `style="--cs:${couleurStat(l.k)}"` : ""}>
+      <span class="v">${signe(l.v)}</span><span class="n">${esc(nom(l.k))}</span>${
+      l.etat === "ajoutee" ? `<span class="q">Dracorune</span>` : l.etat === "amel" ? `<span class="q">${esc(l.note)}</span>` : ""}</div>`;
+  let h = `<div class="tete">${icone(f.icone_id, "icoFiche")}<div><div class="titre">${esc(f.nom)}</div>
+      <div class="aide">${esc(f.categorie)} · niveau ${f.niveau}${f.panoplie ? ` · <span style="color:var(--accent2)">${esc(f.panoplie)}</span>` : ""}</div></div></div>
+    <div class="lignes">${lignes.map(ligne).join("") || `<span class="aide">Aucune caractéristique</span>`}</div>`;
+  if (f.condition) h += `<div class="bloc"><b>Condition</b> ${esc(f.condition.texte)}${f.condition.evaluable ? "" : " <span class=\"aide\">(non calculable)</span>"}</div>`;
+  if (f.effets?.length) h += `<div class="bloc"><b>Effets</b>${f.effets.map(e => `<div>${esc(e.texte)}</div>`).join("")}</div>`;
+  if (f.panoplie_items?.length) h += `<div class="bloc"><b>${esc(f.panoplie)}</b> <span class="aide">(${f.panoplie_items.length} objets)</span>${listePanoplie(f.panoplie_items, f.id)}</div>`;
+  if ((!dr || !am) && opts) h += `<p class="aide" style="margin:8px 0 0">${!dr && opts.dracorunes.length ? "Dracorune libre : l'optimiseur choisira. " : ""}${!am && opts.ameliorations.length ? "Exo / rune libre : l'optimiseur choisira." : ""}</p>`;
+  return h;
+}
+async function ouvrirCase(cle, it) {
+  const nomCase = LIBELLES[cle] || "Dofus / trophée / Prysmaradite";
+  const jeton = ++N_FENETRE;
+  const encoreOuverte = () => jeton === N_FENETRE && $("#modale").classList.contains("ouverte") && !!$("#impFiche");
+  let imp = IMPOSES[cle];                              // case déjà imposée : chaque changement est enregistré aussitôt
+  const trouve = it && !it.attente ? it : null;      // objet placé là par le calcul
+  let choix = null, opts = null, fiche = null, minut = null;
+  const champs = () => ({dr: $("#impDraco")?.value ?? choix?.dracorune ?? "", am: $("#impAmel")?.value ?? choix?.amelioration ?? ""});
+  const majFiche = () => {
+    const z = $("#impFiche");
+    if (!z) return;
+    if (!choix) { z.innerHTML = `<div class="vide-fiche">Cherche un objet pour voir ses caractéristiques.</div>`; return; }
+    if (!fiche) { z.innerHTML = `<div class="vide-fiche">Chargement…</div>`; return; }
+    const c = champs(); z.innerHTML = ficheHtml(fiche, opts, c.dr || null, c.am || null);
+  };
+  const rendu = () => {
+    const etat = imp ? `<span class="etiquette impose">${CADENAS} Imposé</span>` : trouve && choix?.id === trouve.id ? `<span class="etiquette">Trouvé par le calcul</span>` : "";
+    let h = `<div class="entete-modale"><h2>${esc(nomCase)}</h2>${etat}<span class="statutImp" id="impStatut"></span><button class="fermer" title="Fermer">×</button></div>
+      <div class="imp"><div class="fiche" id="impFiche"></div><div class="choix">
+      <label style="margin-top:0">${choix ? "Changer d'objet" : "Objet"}</label>
+      <input id="impRecherche" placeholder="Nom de l'objet (${esc(categoriesDe(cle).join(", "))})…" autocomplete="off">
+      <div class="choixObjets" id="impListe" hidden></div>`;
+    if (choix && opts) {
+      const dr = opts.dracorunes, am = opts.ameliorations;
+      h += `<label>Dracorune</label><select id="impDraco"><option value="">Libre (l'optimiseur choisit)</option><option value="aucune">Sans Dracorune</option>${
+        dr.map(v => `<option value="${esc(v.valeur)}">${esc(v.libelle)}</option>`).join("")}</select>
+        ${dr.length ? "" : `<p class="aide">Aucune Dracorune possible sur cet objet.</p>`}
+        <label>Exo ou rune de transcendance</label><select id="impAmel"><option value="">Libre (l'optimiseur choisit)</option><option value="aucune">Aucune</option>${
+        am.map(a => `<option value="${esc(a.valeur)}">${esc(a.libelle)}</option>`).join("")}</select>
+        ${am.length ? "" : `<p class="aide">Ni exo ni rune possible sur cet objet.</p>`}
+        ${imp ? `<p class="aide" style="margin-top:8px">Chaque changement est enregistré aussitôt (pris en compte au prochain calcul).</p>` : ""}`;
+    }
+    h += `<p class="erreurImp" id="impErreur"></p><div class="boutonsImp">
+      ${choix && opts && !imp ? `<button class="principal" id="impValider">${trouve && choix.id === trouve.id ? "Imposer cet objet" : "Imposer"}</button>` : ""}
+      ${imp ? `<button class="second" id="impRetirer">Retirer l'imposition</button>` : ""}
+      ${choix ? (objetsExclus.has(choix.id) ? `<button class="second" id="impInclure">Ne plus exclure</button>`
+                 : `<button class="second danger" id="impExclure" title="Je n'ai pas cet objet : il ne sera plus proposé">Exclure cet objet</button>`) : ""}</div>
+      ${choix && objetsExclus.has(choix.id) ? `<p class="aide" style="margin-top:8px">Objet exclu : il n'est plus proposé par les calculs.${imp ? "" : " Si tu l'imposes, il sort des exclusions."}</p>` : ""}</div></div>`;
+    $("#modaleContenu").innerHTML = h; $("#modale").classList.add("ouverte");
+    if (choix && opts) { $("#impDraco").value = choix.dracorune ?? ""; $("#impAmel").value = choix.amelioration ?? "";
+                         $("#impDraco").onchange = $("#impAmel").onchange = () => { majFiche(); if (imp) enregistrer(false); }; }
+    majFiche();
+    $("#modaleContenu .fermer").onclick = () => $("#modale").classList.remove("ouverte");
+    if ($("#impRetirer")) $("#impRetirer").onclick = () => { delete IMPOSES[cle]; enregistrerImposes(); $("#modale").classList.remove("ouverte"); };
+    if ($("#impValider")) $("#impValider").onclick = valider;
+    if ($("#impExclure")) $("#impExclure").onclick = () => {
+      // exclure : l'objet ne peut plus être imposé (retiré des impositions, quel que soit l'emplacement)
+      for (const [c, o] of Object.entries(IMPOSES)) if (o.id === choix.id) delete IMPOSES[c];
+      exclure(choix.id, choix.nom); enregistrerImposes(); $("#modale").classList.remove("ouverte");
+    };
+    if ($("#impInclure")) $("#impInclure").onclick = () => {
+      objetsExclus.delete(choix.id); majIE(); rendu();
+    };
+    const rech = $("#impRecherche");
+    rech.oninput = () => {
+      clearTimeout(minut);
+      const v = rech.value.trim();
+      if (v.length < 2) { $("#impListe").hidden = true; return; }
+      minut = setTimeout(async () => {
+        let res = [];
+        try { res = await api(`/api/items?q=${encodeURIComponent(v)}&categorie=${categoriesDe(cle).join(",")}&niveau_max=${+$("#niveau").value || 200}&calcul=true&activees=${categoriesActivees().join(",")}&limite=30`); }
+        catch (e) { if (encoreOuverte()) { const l = $("#impListe"); l.hidden = false; l.innerHTML = `<div class="aide">${esc(e.message)}</div>`; } return; }
+        if (!encoreOuverte()) return;
+        const l = $("#impListe"); l.hidden = false;
+        l.innerHTML = res.map(r => `<div data-id="${r.id}">${icone(r.icone_id, "")}<span>${esc(r.nom)} <span class="aide">niv. ${r.niveau}${r.panoplie ? " · " + esc(r.panoplie) : ""}${estExclu(r.id) ? ` · <span style="color:var(--rouge)">exclu</span>` : ""}</span></span></div>`).join("")
+          || `<div class="aide">Aucun objet utilisable à ce niveau</div>`;
+        l.querySelectorAll("[data-id]").forEach(d => d.onclick = () => charger(res.find(r => r.id === +d.dataset.id), null, null, true));
+      }, 250);
+    };
+  };
+  const charger = async (r, dr, am, auto = false) => {
+    choix = {id: r.id, nom: r.nom, niveau: r.niveau, icone_id: r.icone_id, categorie: r.categorie, stats: r.stats || {}, dracorune: dr, amelioration: am};
+    opts = null; fiche = null; rendu();
+    try { [fiche, opts] = await Promise.all([ficheObjet(r.id), optionsObjet(r.id)]); }
+    catch (e) {
+      if (!encoreOuverte()) return;
+      if (fiche) $("#impErreur").textContent = e.message;
+      else $("#impFiche").innerHTML = `<div class="vide-fiche">${esc(e.message)}</div>`;   // à la place de « Chargement… »
+      return;
+    }
+    if (choix.id !== r.id || !encoreOuverte()) return;   // un autre objet choisi, ou fenêtre fermée entre-temps
+    rendu();
+    if (auto && imp) enregistrer(false);             // case imposée : le nouvel objet remplace l'ancien aussitôt
+  };
+  const enregistrer = fermer => {
+    const d = $("#impDraco").value || null, a = $("#impAmel").value || null;
+    const ailleurs = Object.entries(IMPOSES).find(([c, o]) => c !== cle && o.id === choix.id);
+    if (ailleurs) { $("#impErreur").textContent = `Déjà imposé (${LIBELLES[ailleurs[0]] || "Dofus / trophée"}) : un objet ne se porte qu'une fois.`; return; }
+    $("#impErreur").textContent = "";
+    const vd = opts.dracorunes.find(v => v.valeur === d), va = opts.ameliorations.find(v => v.valeur === a);
+    IMPOSES[cle] = {...choix, dracorune: d, amelioration: a,
+                    dracorune_libelle: d === "aucune" ? "sans Dracorune" : vd ? "Dracorune " + vd.libelle : null,
+                    amelioration_libelle: a === "aucune" ? "sans exo ni rune" : va ? va.libelle.replace("Rune ", "") : null,
+                    amelioration_abrege: va ? (va.abrege || va.libelle.replace("Exo ", "")) : null};
+    if (objetsExclus.has(choix.id)) objetsExclus.delete(choix.id);
+    for (const [pid, p] of panosExclues) if ((p.items || []).includes(choix.id)) panosExclues.delete(pid);   // imposé ⇒ plus exclu
+    majIE();
+    enregistrerImposes(); imp = IMPOSES[cle];
+    if (fermer) { $("#modale").classList.remove("ouverte"); return; }
+    const st = $("#impStatut");                      // confirmation discrète
+    if (st) { st.textContent = "✓ Enregistré"; st.classList.add("vu"); clearTimeout(st._t); st._t = setTimeout(() => st.classList.remove("vu"), 1600); }
+  };
+  const valider = () => enregistrer(true);
+  if (imp) charger(imp, imp.dracorune, imp.amelioration);
+  else if (trouve) {
+    // objet trouvé par le calcul : sa Dracorune et son amélioration présélectionnées (« Imposer » le reprend tel quel)
+    choix = {...trouve}; rendu();
+    const o = await optionsObjet(trouve.id).catch(() => null);
+    if (!encoreOuverte()) return;                    // fenêtre fermée pendant le chargement
+    const a = trouve.amelioration && o ? o.ameliorations.find(x => x.libelle.replace("Rune ", "").toLowerCase() === trouve.amelioration.toLowerCase()) : null;
+    charger(trouve, trouve.dracorune || "aucune", a ? a.valeur : "aucune");
+  } else rendu();
+}
+// écran tactile : un appui long (0,45 s) montre l'infobulle d'un objet, sans ouvrir sa case ; un autre toucher la ferme
+function appuiLong(e, montrer) {
+  let minuteur = null, x0 = 0, y0 = 0;
+  const annuler = () => { clearTimeout(minuteur); minuteur = null; };
+  e.addEventListener("touchstart", ev => {
+    const t = ev.touches[0]; x0 = t.clientX; y0 = t.clientY; annuler(); e._appuiLong = false;   // un appui long sans clic ne bloque pas le toucher suivant
+    minuteur = setTimeout(() => { minuteur = null; e._appuiLong = true; montrer({clientX: x0, clientY: y0}); }, 450);
+  }, {passive: true});
+  e.addEventListener("touchmove", ev => { const t = ev.touches[0]; if (Math.hypot(t.clientX - x0, t.clientY - y0) > 10) annuler(); }, {passive: true});
+  e.addEventListener("touchend", annuler); e.addEventListener("touchcancel", annuler);
+  e.addEventListener("contextmenu", ev => ev.preventDefault());     // pas de menu « enregistrer l'image »
+}
+// les événements souris que le navigateur imite après un toucher ne doivent ni ouvrir ni fermer l'infobulle
+let DERNIER_TOUCHER = 0;
+const toucheRecente = () => Date.now() - DERNIER_TOUCHER < 1500;
+document.addEventListener("touchstart", ev => { DERNIER_TOUCHER = Date.now(); if (!ev.target.closest(".case")) $("#infobulle").style.display = "none"; }, {passive: true});
+document.addEventListener("touchend", () => DERNIER_TOUCHER = Date.now(), {passive: true});
+function infobulle(it, ev) {
+  const b = $("#infobulle");
+  b.innerHTML = `<b>${esc(it.nom)}</b> <span class="aide">niv. ${it.niveau}${it.impose ? (it.attente ? " · imposé (calcul à relancer)" : " · imposé") : ""}</span>
+    ${it.dracorune ? `<div><span class="tag dr">Dracorune ${esc(it.dracorune.replace(":", " → "))}</span></div>` : ""}
+    ${it.amelioration ? `<div><span class="tag exo">${esc(it.amelioration)}</span></div>` : ""}
+    <div class="puces">${tags(it.stats, toutesCles(it.stats)) || `<span class="aide">aucune caractéristique</span>`}</div>`;
+  b.style.display = "block"; deplacerBulle(ev);
+}
+function deplacerBulle(ev) {
+  const b = $("#infobulle"), w = b.offsetWidth, h = b.offsetHeight;
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - w - 8) + "px";
+  b.style.top = Math.min(ev.clientY + 14, innerHeight - h - 8) + "px";
+}
+
+// ── affichage du résultat
+function afficher() {
+  const r = RESULTAT;
+  afficherKpis(r);
+  $("#bandeauProvisoire").hidden = !r.provisoire;
+  $("#enregistrerStuff").hidden = !!r.provisoire;          // seul un stuff terminé (ou arrêté) peut être sauvegardé
+  afficherCartePerso(r);
+  dessinerPantin(r);
+  afficherDetail();
+  afficherSorts();
+}
+function afficherKpis(r, Z = ZONE_CALCUL) {
+  const d = r.degats, t = r.total, k = [];
+  const de = r.degats_elements || {};
+  for (const [e, dd] of Object.entries(de)) k.push([`${ELEMS_NOMS[e]} / PA`, fmt(dd.score_par_pa), 1, e]);
+  if (d) k.push(["Dégâts / tour" + (Object.keys(de).length > 1 ? " (min.)" : ""), fmt(Math.round(d.degats_par_tour)), 1]);
+  for (const [c, v] of Object.entries(r.bonus || {})) k.push([nom(c), fmt(v), 0, "bonus"]);
+  k.push(["PA", r.pa, 0, "c:actionPoints"], ["PM", r.pm, 0, "c:movementPoints"], ["Critique", r.crit + " %", 0, "c:criticalHit"]);
+  if (r.survie) k.push([`PV (${fmt(r.survie.pv_base)} base + ${fmt(t.vitality || 0)} Vita)`, fmt(r.survie.pv), 0, "c:vitality"]);
+  else k.push(["Vitalité", fmt(t.vitality || 0), 0, "c:vitality"]);
+  const nDr = r.items.filter(i => i.dracorune).length, maxDr = r.parametres?.dracorunes_max;
+  k.push(["Dracorunes", maxDr != null ? `${nDr} / ${maxDr}` : nDr]);
+  if (r.survie) k.push(["PV effectifs", fmt(r.survie.pv_effectifs)]);
+  if (t.range) k.push(["Portée", signe(t.range), 0, "c:range"]);
+  $(Z.kpis).innerHTML = k.map(([l, v, f, e]) => `<div class="kpi ${f ? "fort" : ""}" ${e && COUL[e] ? `style="border-color:${COUL[e]}"` : e === "bonus" ? `style="border-color:var(--accent2)"` : ""}><div class="v" ${e && COUL[e] ? `style="color:${COUL[e]}"` : e?.startsWith("c:") ? `style="color:${couleurStat(e.slice(2))}"` : ""}>${v}</div><div class="l">${esc(l)}</div></div>`).join("");
+}
+$$("#ongletsDetails button").forEach(b => b.onclick = () => {
+  $$("#ongletsDetails button").forEach(x => x.classList.remove("actif")); b.classList.add("actif");
+  ONGLET = b.dataset.d; afficherDetail();
+});
+// ── sorts de classe : dégâts, soins et boucliers réels avec le stuff calculé
+let CLASSES = [], CLASSE = lireMemo("classe", null);
+// un seul jeu de cases cochées, celui de la classe affichée : changer de classe décoche tout
+try { localStorage.removeItem("sorts_coches"); } catch (e) {}          // ancien format (cases gardées par classe)
+let COCHES = lireMemo("sorts_coches_v2", {classe: null, sorts: []}), SORTS_CLASSE = null, APPEL_SORTS = 0;
+if (!COCHES || !Array.isArray(COCHES.sorts)) COCHES = {classe: null, sorts: []};
+function sortsCoches() { return CLASSE && COCHES.classe === CLASSE ? COCHES.sorts : []; }
+function ecrireCoches(ids) { COCHES = {classe: CLASSE, sorts: [...ids]}; ecrireMemo("sorts_coches_v2", COCHES); }
+function majNoteSorts() {
+  const n = sortsCoches().length;
+  $("#elements").classList.toggle("deduits", n > 0);
+  $("#noteSorts").hidden = !n;
+  $("#noteSorts").innerHTML = n ? `<b>${n} sort${n > 1 ? "s" : ""} coché${n > 1 ? "s" : ""}</b> : l'optimiseur maximise leurs dégâts par PA ; les éléments joués sont déduits des sorts.` : "";
+  majObjectif();
+  if (n) { $("#modeElements").hidden = true; $("#aideObjectif").textContent = ""; }
+}
+const aideSorts = () => `Gauche : sort · droite : sa variante. ${RESULTAT ? "Chiffres : PA · moyenne par coup (critiques compris) · par PA." : "PA et portée ; les dégâts s'affichent après le calcul du stuff."} Coche les sorts que tu joues : l'optimiseur maximise leurs dégâts par PA.`;
+async function afficherSorts() {
+  const zone = $("#sorts");
+  if (!CLASSES.length) { try { CLASSES = await api("/api/classes"); } catch (e) { zone.innerHTML = `<p class="aide">${esc(e.message)}</p>`; return; } }
+  // la barre des classes et la liste ne sont reconstruites que si la classe change : sinon la liste reste affichée
+  // pendant le rechargement des valeurs (pas de « Chargement… » ni d'icônes redessinées : plus de clignotement)
+  const memeClasse = zone.dataset.classe === String(CLASSE) && $("#listeSorts");
+  if (!memeClasse) {
+    let h = `<div class="classes mini">${CLASSES.map(c => `<button data-classe="${c.id}" class="${c.id === CLASSE ? "actif" : ""}" title="${esc(c.nom)}"><img src="images/classes/${c.id * 10}.png" alt="${esc(c.nom)}" onerror="this.style.visibility='hidden'"></button>`).join("")}</div>`;
+    if (!CLASSE) h += `<p class="aide">Choisis ta classe. Coche des sorts pour que l'optimiseur maximise leurs dégâts (sinon il utilise les sorts de référence de l'élément).</p>`;
+    zone.innerHTML = h + `<div id="listeSorts">${CLASSE ? '<p class="aide">Chargement des sorts…</p>' : ""}</div>`;
+    zone.dataset.classe = String(CLASSE);
+  }
+  const appel = ++APPEL_SORTS;                          // seule la réponse de l'appel le plus récent est affichée
+  $$("#sorts [data-classe]").forEach(b => b.onclick = () => {
+    if (+b.dataset.classe === CLASSE) return;
+    CLASSE = +b.dataset.classe; ecrireMemo("classe", CLASSE);
+    ecrireCoches([]);                                    // nouvelle classe : aucune case cochée
+    majNoteSorts(); afficherSorts();
+  });
+  majNoteSorts();
+  if (!CLASSE) return;
+  const niveau = RESULTAT?.parametres?.niveau || +$("#niveau").value || 200;
+  let r;
+  try {
+    r = await api(`/api/classes/${CLASSE}/sorts`, {method: "POST", headers: {"Content-Type": "application/json"},
+                  body: JSON.stringify({niveau, total: RESULTAT?.total || {}, valeurs: !!RESULTAT})});   // valeurs : seulement avec un stuff
+  } catch (e) {
+    if (appel === APPEL_SORTS) { $("#listeSorts").innerHTML = `<p class="erreur">${esc(e.message)}</p>`; delete zone.dataset.classe; }
+    return;
+  }
+  if (appel !== APPEL_SORTS) return;                    // un appel plus récent est en cours (stuff provisoire, autre classe…)
+  SORTS_CLASSE = r;
+  // cases mémorisées : on ne garde que les sorts optimisables de cette classe (données d'un ancien patch…)
+  const valides = new Set(r.paires.flat().filter(s => s.optimisable).map(s => s.id));
+  const avant = sortsCoches();
+  if (avant.some(id => !valides.has(id))) { ecrireCoches(avant.filter(id => valides.has(id))); majNoteSorts(); }
+  const coches = new Set(sortsCoches());
+  const resume = s => {                                  // valeur principale : premier groupe d'effets calculé
+    if (!s.groupes) return `<span style="color:${COUL[s.element_principal] || "inherit"}">${s.pa} PA</span> · PO ${s.po_min}–${s.po_max}`;
+    const g = s.groupes.find(g => !g.condition && g.lignes.length) || s.groupes.find(g => g.lignes.length);
+    if (!g) return `<span>${s.pa} PA</span>`;
+    const t = g.total, deg = (t.degats || 0) + (t.vol || 0);
+    if (deg) {
+      const el = g.lignes.find(l => l.categorie === "degats" || l.categorie === "vol")?.element;
+      return `<span style="color:${COUL[el] || "inherit"}">${s.pa} PA</span> · <b>${fmt(Math.round(deg))}</b>${s.pa ? ` · ${fmt(Math.round(deg / s.pa))}/PA` : ""}`;
+    }
+    if (t.soin) return `${s.pa} PA · <span class="soin">soin <b>${fmt(Math.round(t.soin))}</b></span>`;
+    if (t.bouclier) return `${s.pa} PA · <span class="bouclier">bouclier <b>${fmt(Math.round(t.bouclier))}</b></span>`;
+    return `<span>${s.pa} PA</span>`;
+  };
+  const cellule = s => `<div class="csort ${coches.has(s.id) ? "coche" : ""}" data-sort="${s.id}" title="${esc(s.nom)} : cliquer pour le détail">
+      ${s.optimisable ? `<input type="checkbox" data-coche="${s.id}" ${coches.has(s.id) ? "checked" : ""} title="Utiliser ce sort pour l'optimisation">` : "<span></span>"}
+      <img src="images/sorts/${s.icone_id}.png" alt="" onerror="this.style.visibility='hidden'">
+      <div style="min-width:0"><div class="nom">${esc(s.nom)}</div><div class="chiffres">${resume(s)}</div></div></div>`;
+  const nomClasse = CLASSES.find(c => c.id === CLASSE)?.nom || "";
+  // mêmes sorts déjà affichés (nouveau stuff, stuff provisoire) : seuls les chiffres et l'en-tête changent, sur place
+  const ids = r.paires.flat().map(s => String(s.id)), cellules = $$("#listeSorts .csort");
+  if (cellules.length === ids.length && cellules.every((c, k) => c.dataset.sort === ids[k])) {
+    const parId = Object.fromEntries(r.paires.flat().map(s => [s.id, s]));
+    cellules.forEach(c => { c.querySelector(".chiffres").innerHTML = resume(parId[c.dataset.sort]); });
+    $("#listeSorts .entete-sorts .aide").textContent = `niv. ${r.niveau}${RESULTAT ? " · stuff calculé" : " · valeurs après le calcul du stuff"}`;
+    $("#aideSorts").innerHTML = aideSorts();
+    return;
+  }
+  $("#listeSorts").innerHTML = `<div class="entete-sorts"><b>${esc(nomClasse)}</b> <span class="aide">niv. ${r.niveau}${RESULTAT ? " · stuff calculé" : " · valeurs après le calcul du stuff"}</span>
+      <button class="second" id="decocher" ${coches.size ? "" : "hidden"}>Tout décocher</button></div>
+    <p class="aide" id="aideSorts" style="margin:0 0 4px">${aideSorts()}</p>` +
+    r.paires.map(p => `<div class="lsort">${p.map(cellule).join("")}</div>`).join("");
+  $$("#listeSorts [data-coche]").forEach(i => i.onclick = ev => {
+    ev.stopPropagation();
+    const id = +i.dataset.coche, liste = new Set(sortsCoches());
+    i.checked ? liste.add(id) : liste.delete(id);
+    ecrireCoches(liste);
+    i.closest(".csort").classList.toggle("coche", i.checked); majNoteSorts();
+    $("#decocher").hidden = !liste.size;                 // sur place, sans redessiner la liste
+  });
+  $("#decocher").onclick = () => {
+    ecrireCoches([]); majNoteSorts(); $("#decocher").hidden = true;
+    $$("#listeSorts [data-coche]").forEach(c => { c.checked = false; c.closest(".csort").classList.remove("coche"); });
+  };
+  $$("#listeSorts [data-sort]").forEach(d => d.onclick = () => ficheSort(+d.dataset.sort));
+}
+const COUL_CAT = {degats: "", vol: "", soin: "soin", bouclier: "bouclier"};
+const NOM_CAT = {degats: "Dégâts", vol: "Vol de vie", soin: "Soin", bouclier: "Bouclier"};
+// ── zones d'effet des sorts : portage des formes du client du jeu (DofusDB/SpellZone, github.com/DofusDB/SpellZone).
+// Coordonnées de carte (x, y) ; 8 directions : 0 E (1,1), 1 SE (1,0), 2 S (1,-1), 3 SO (0,-1), 4 O (-1,-1), 5 NO (-1,0),
+// 6 N (-1,1), 7 NE (0,1) ; à l'écran : sx = (x + y), sy = (x − y). Le lanceur est placé au sud-ouest de la cible
+// (lancer en ligne, direction 7) pour orienter les zones qui en dépendent.
+const DIRS = [[1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1]];
+const DIR_LANCER = 7;
+function casesZone(z, lanceur) {
+  const f = z.forme, r = z.rayon ?? z.taille ?? 0, m0 = z.rayon_min ?? 0, res = [], k = (x, y) => x + "," + y;
+  const pas = (c, d, n = 1) => [c[0] + DIRS[d][0] * n, c[1] + DIRS[d][1] * n];
+  const pd = DIR_LANCER, centre = [0, 0];
+  const croix = (dirs, sansCentre) => {
+    let m = m0; if (m === 0) { m = 1; if (!sansCentre) res.push(centre); }
+    for (let i = 1; i <= r; i++) for (const d of dirs) if (i >= m) res.push(pas(centre, d, i));
+  };
+  const perp = () => {
+    let m = m0; if (m === 0) { m = 1; res.push(centre); }
+    let c1 = centre, c2 = centre;
+    for (let i = m; i <= r; i++) { c1 = pas(c1, (pd + 2) % 8); c2 = pas(c2, (pd + 6) % 8); res.push(c1, c2); }
+  };
+  if (f === "C" || f === "O" || f === "I") {
+    const R = Math.min(r, 8);
+    for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) { const d = Math.abs(i) + Math.abs(j); if (d <= r && d >= m0) res.push([i, j]); }
+  } else if (f === "X") croix([1, 3, 5, 7], false);
+  else if (f === "Q") croix([1, 3, 5, 7], true);
+  else if (f === "+") croix([0, 2, 4, 6], false);
+  else if (f === "#") croix([0, 2, 4, 6], true);
+  else if (f === "*") croix([0, 1, 2, 3, 4, 5, 6, 7], false);
+  else if (f === "G" || f === "W") {
+    for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if (f === "G" || Math.abs(i) !== Math.abs(j)) res.push([i, j]);
+  } else if (f === "D") {
+    const pair = r % 2 === 0;
+    for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
+      const d = Math.abs(i) + Math.abs(j);
+      if (d <= r && d >= m0 && ((pair && (i + (j % 2)) % 2 === 0) || (!pair && (i + 1 + (j % 2)) % 2 === 0))) res.push([i, j]);
+    }
+  } else if (f === "L" || f === "/") {
+    let c = centre; for (let i = 0; i <= r; i++) { res.push(c); c = pas(c, pd); }
+  } else if (f === "l") {                                  // depuis le lanceur, éventuellement jusqu'à la cible
+    let c = lanceur, maxi = r + m0 - 1;
+    const dist = Math.abs(lanceur[0]) + Math.abs(lanceur[1]);
+    if (z.arret_cible || r >= 63) maxi = Math.min(maxi, dist);
+    for (let i = 0; i < m0; i++) c = pas(c, pd);
+    for (let i = m0; i <= maxi; i++) { res.push(c); c = pas(c, pd); }
+  } else if (f === "T" || f === "-") perp();
+  else if (f === "U") {
+    let m = m0; if (m === 0) { m = 1; res.push(centre); }
+    let c1 = centre, c2 = centre;
+    for (let i = m; i <= r; i++) { c1 = pas(c1, (pd + 3) % 8); c2 = pas(c2, (pd + 5) % 8); res.push(c1, c2); }
+  } else if (f === "V") {
+    let c = centre;
+    for (let i = 0; i <= r; i++) {
+      res.push(c); let c1 = c, c2 = c;
+      for (let j = 0; j < i; j++) { c1 = pas(c1, (pd + 2) % 8); c2 = pas(c2, (pd + 6) % 8); res.push(c1, c2); }
+      c = pas(c, pd);
+    }
+  } else if (f === "F") {                                  // direction 7 : branches vers l'avant (+y)
+    res.push(centre);
+    for (let i = 1; i <= r; i++) res.push([-i, i], [0, i], [i, i]);
+  } else if (f === "R") {                                  // largeur 2r+1, longueur rmin+1, vers l'avant
+    const rr = Math.max(r, 1), mm = Math.max(m0, 1), l = 1 + rr * 2;
+    for (let i = 0; i <= mm; i++) for (let j = 0; j < l; j++) res.push([j - Math.floor(l / 2), i]);
+  } else if (f === "B") {
+    let m = m0; if (m === 0) { m = 1; res.push(centre); }
+    let c1 = centre, c2 = centre;
+    for (let i = m; i < r; i++) { c1 = pas(c1, (pd + 2) % 8); c2 = pas(c2, (pd + 6) % 8); res.push(c1, c2); }
+    if (r) res.push(pas(c1, (pd + 3) % 8), pas(c2, (pd + 5) % 8));
+  } else if (f === "Z") {
+    for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) if (Math.hypot(i, j) >= r) res.push([i, j]);
+  } else res.push(centre);                                 // P (case ciblée)
+  return new Set(res.map(([x, y]) => k(x, y)));
+}
+function dessinZone(z) {
+  if (z.forme === "A" || z.forme === "a" || (z.rayon >= 63 && !"lI".includes(z.forme))) return `<div class="zoneSort"><div class="zoneTxt">${esc(z.libelle)}</div></div>`;
+  const oriente = "LlTVUFRB-/".includes(z.forme), r = Math.min(z.rayon ?? 0, 6);
+  const D = oriente ? (z.forme === "l" ? 4 : Math.max(2, r + 1)) : 0;       // distance du lanceur à la cible
+  const lanceur = [0, -D];
+  const cases = casesZone(z, lanceur);
+  let N = 2;                                                // grille assez grande pour la zone et le lanceur
+  for (const c of cases) { const [x, y] = c.split(",").map(Number); N = Math.max(N, Math.abs(x) + Math.abs(y) + 1); }
+  if (oriente) N = Math.max(N, D + 1);
+  N = Math.min(N, 7);
+  const w = 18, h = 9, pt = (x, y) => [(x + y) * w / 2, (x - y) * h / 2];
+  let poly = "";
+  for (let x = -N; x <= N; x++) for (let y = -N; y <= N; y++) {
+    if (Math.abs(x) + Math.abs(y) > N) continue;           // carré à l'écran, comme un morceau de carte
+    const [cx, cy] = pt(x, y), dans = cases.has(x + "," + y), centre = x === 0 && y === 0, lc = oriente && x === lanceur[0] && y === lanceur[1];
+    const coul = lc ? "#5aa9e6" : dans ? (centre ? "#e8a33d" : "#d9653b") : "#272b33";
+    poly += `<polygon points="${cx},${cy - h / 2} ${cx + w / 2},${cy} ${cx},${cy + h / 2} ${cx - w / 2},${cy}" fill="${coul}" stroke="${centre ? "#fff" : "#1a1d23"}" stroke-width="${centre ? 1.2 : .8}"/>`;
+  }
+  const L = N * w / 2 + w / 2 + 2, H = N * h / 2 + h / 2 + 2;
+  return `<div class="zoneSort"><svg viewBox="${-L} ${-H} ${2 * L} ${2 * H}" width="${Math.min(2 * L * 1.15, 230)}">${poly}</svg>
+    <div class="zoneTxt">${esc(z.libelle)}${z.sans_cible && !/sans la case ciblée/.test(z.libelle) ? `<br><span class="aide">la case ciblée n'est pas touchée</span>` : ""}
+    <br><span class="aide"><span style="color:#e8a33d">■</span> case ciblée${oriente ? ` · <span style="color:#5aa9e6">■</span> lanceur` : ""}</span></div></div>`;
+}
+function blocZones(s) {
+  return s.zones?.length ? `<div class="zones"><div class="cond">Zone d'effet${s.zones.length > 1 ? "s" : ""}</div><div class="zonesListe">${s.zones.map(dessinZone).join("")}</div></div>` : "";
+}
+
+function ficheSort(id) {                                 // détail complet d'un sort dans la fenêtre modale
+  const s = SORTS_CLASSE?.paires.flat().find(x => x.id === id); if (!s) return;
+  N_FENETRE++;                                          // une fiche d'objet en chargement ne la remplacera pas
+  const ligne = l => `<div class="val">${l.element && l.categorie !== "bouclier" ? `<span style="color:${COUL[l.element]}">${ELEMS_NOMS[l.element]}</span> ` : ""}<span class="${COUL_CAT[l.categorie]}">${NOM_CAT[l.categorie]}</span>
+      <b>${fmt(Math.round(l.attendu))}</b>${l.categorie !== "bouclier" && l.normal !== l.critique ? ` <span class="aide">par coup (normal ${fmt(Math.round(l.normal))} · crit ${fmt(Math.round(l.critique))})</span>` : ""}
+      ${l.par_pa ? `<span class="aide">· ${fmt(Math.round(l.par_pa))}/PA</span>` : ""}${l.note ? ` <span class="aide">${esc(l.note)}</span>` : ""}
+      ${l.cible ? `<span class="aide">· ${esc(l.cible)}</span>` : ""}${l.probabilite ? ` <span class="aide">· ${l.probabilite} %</span>` : ""}${l.poison ? ` <span class="aide">· poison de ${l.poison === "debut" ? "début" : "fin"} de tour${l.tours > 1 ? `, ${l.tours} tours (compté sur ${l.tours_comptes || 1} tour${(l.tours_comptes || 1) > 1 ? "s" : ""})` : ""}</span>` : ""}${l.retardement ? ` <span class="alerte">· à retardement, non compté</span>` : ""}${l.resume ? ` <span class="alerte">· fourchette de l'infobulle, non comptée</span>` : ""}${l.non_compte ? ` <span class="alerte">· ${esc(l.non_compte)}, non compté</span>` : ""}${(l.categorie === "degats" || l.categorie === "vol") && l.cible && l.cible !== "ennemis" && !l.non_compte ? ` <span class="alerte">· ne touche pas un joueur ou monstre ennemi, non compté</span>` : ""}</div>`;
+  if (!s.groupes) {                                     // pas encore de stuff : description et effets, sans valeurs
+    $("#modaleContenu").innerHTML = `<div class="sort"><img src="images/sorts/${s.icone_id}.png" alt="" onerror="this.style.visibility='hidden'">
+      <div class="titre">${esc(s.nom)} <span>${s.pa} PA · PO ${s.po_min}–${s.po_max} · critique de base ${s.critique_base} %${s.relance ? ` · relance ${s.relance}` : ""}${s.lancers_tour ? ` · ${s.lancers_tour}/tour` : ""}</span></div>
+      <div class="autres">${(s.effets_textes || []).map(esc).join("<br>")}</div></div>
+      ${blocZones(s)}
+      <p class="aide" style="margin-top:10px">${esc(s.description || "")}</p>
+      <p class="aide">Les dégâts, soins et boucliers s'affichent après le calcul du stuff.</p>
+      <div style="margin-top:12px"><button class="second" onclick="$('#modale').classList.remove('ouverte')">Fermer</button></div>`;
+    $("#modale").classList.add("ouverte"); return;
+  }
+  const groupes = s.groupes.filter(g => g.lignes.length || g.autres.length);
+  let h = `<div class="sort"><img src="images/sorts/${s.icone_id}.png" alt="" onerror="this.style.visibility='hidden'">
+      <div class="titre">${esc(s.nom)} <span>${s.pa} PA · PO ${s.po_min}–${s.po_max} · crit ${s.taux_critique} % <span title="critique de base du sort + % Critique du stuff">(${s.critique_base} + ${RESULTAT?.total?.criticalHit || 0})</span>${s.relance ? ` · relance ${s.relance}` : ""}${s.lancers_tour ? ` · ${s.lancers_tour}/tour` : ""}</span></div>
+      <div>${groupes.map(g => `${g.condition ? `<div class="cond">${esc(g.condition)} :</div>` : ""}${g.lignes.map(ligne).join("")}
+        ${g.autres.length ? `<div class="autres">${g.autres.slice(0, 6).map(esc).join(" · ")}</div>` : ""}`).join("")}
+        ${s.complexe ? `<div class="alerte">Mécanique particulière (invocation, sort déclenché…) : valeurs indicatives.</div>` : ""}</div></div>
+      ${blocZones(s)}
+      <p class="aide" style="margin-top:10px">${esc(s.description || "")}</p>
+      <p class="aide">${s.optimisable ? "Optimisable : l'optimiseur compte ses lignes de dégâts sans condition (ou, à défaut, le premier groupe conditionnel), pondérées par leur probabilité." : (s.raison_non_optimisable ? `Non optimisable : ${esc(s.raison_non_optimisable)}.` : "Non optimisable : pas de dégâts élémentaires calculables (soin, bouclier, invocation, dégâts selon le meilleur élément ou selon une combinaison comme une main de cartes).")}${s.optimisable ? " Ne sont comptées que les lignes qui touchent la cible ennemie : pas celles sur les alliés ou les seules invocations, ni les zones autour de la cible, ni les dégâts appliqués plus tard par un état." : ""}</p>`;
+  h += `<div style="margin-top:12px"><button class="second" onclick="$('#modale').classList.remove('ouverte')">Fermer</button></div>`;
+  $("#modaleContenu").innerHTML = h; $("#modale").classList.add("ouverte");
+}
+
+function afficherDetail(Z = ZONE_CALCUL) {
+  const r = Z.lecture ? SAUVEGARDE?.resultat : RESULTAT; if (!r) return;
+  const ong = Z.lecture ? ONGLET_SV : ONGLET;          // onglet affiché dans cette zone
+  const t = r.total, d = r.degats; let h = "";
+  if (ong === "degats") {
+    if (!d) h = `<p class="aide">Aucun élément choisi : pas de calcul de dégâts.</p>`;
+    else for (const [e, dd] of Object.entries(r.degats_elements || {"": d})) {
+      const s0 = dd.sorts[0];
+      h += `${e ? `<h2 style="color:${COUL[e]};margin-top:8px">${ELEMS_NOMS[e]} · ${fmt(dd.score_par_pa)} / PA</h2>` : ""}<div class="tableau"><table><thead><tr><th>${e === "sorts" ? "Sort coché" : r.parametres?.tirage != null ? "Sort tiré au hasard" : "Sort de référence"}</th><th class="n">PA</th><th class="n">Crit</th><th class="n">Normal / crit</th><th class="n">Moyenne</th><th class="n">/ PA</th></tr></thead><tbody>
+        ${dd.sorts.map(s => `<tr><td>${s.sort_nom ? `<img src="images/sorts/${s.icone_id}.png" alt="" style="width:20px;height:20px;vertical-align:middle;border-radius:4px;margin-right:4px" onerror="this.style.display='none'"><b>${esc(s.sort_nom)}</b> <br><span class="aide">${esc(s.classe || "")}${s.jet_normal ? ` · ${esc(s.sort)} · ${s.jet_normal[0]}–${s.jet_normal[1]} (crit ${s.jet_critique[0]}–${s.jet_critique[1]})` : ` · ${(s.elements || []).map(x => ELEMS_NOMS[x]).join(" + ")}${s.portee === "melee" ? " · mêlée" : ""}`}</span>` : esc(s.sort)}</td><td class="n">${s.pa}</td><td class="n" style="white-space:nowrap">${Math.round(s.taux_critique * 100)} %</td><td class="n" style="white-space:nowrap">${fmt(Math.round(s.normal))} / ${fmt(Math.round(s.critique))}</td><td class="n">${fmt(Math.round(s.attendu))}</td><td class="n"><b>${fmt(s.par_pa)}</b></td></tr>`).join("")}
+        </tbody></table></div>
+        <p class="aide" style="margin-top:10px">Carac + Puissance <b>${s0.caracteristique_effective}</b> · Dommages fixes <b>${s0.dommages_fixes}</b> · Dommages Critiques <b>${s0.dommages_critiques}</b> · Critique du stuff <b>${t.criticalHit || 0} %</b> (+ critique de base de chaque sort, plafonné à 100 %) · % sorts <b>${t.dealtDamageMultiplierSpells || 0}</b></p>
+`;
+    }
+    if (d && r.parametres?.tirage != null) h += `<p class="aide" style="margin-top:10px">Sorts tirés au hasard parmi tous les sorts de classe de l'élément (un à 2, 3 et 4 PA) : un nouveau tirage à chaque calcul. Coche des sorts de classe pour choisir toi-même.</p>`;
+    if (d) h += `        <div class="formule">dégâts = floor(Base × (100 + Carac + Pui) / 100)<br>&nbsp;&nbsp;+ Dommages [+ Dommages Critiques]<br>&nbsp;&nbsp;× (100 + % sorts)/100 × (100 + % portée)/100<br>moyenne = normal × (1 − crit) + critique × crit<br>crit = critique de base du sort + % Critique du stuff (max 100 %)</div>`;
+  } else if (ong === "panoplies") {
+    h = r.panoplies.length ? r.panoplies.map(p => `<div style="margin-bottom:12px"><b class="lienPano" data-pano="${p.id}" title="Voir les objets de la panoplie">${esc(p.nom)}</b> <span class="aide">(${p.nb_items} objets portés)</span>
+        <div class="compoPanoZone" data-zone="${p.id}"></div>
+        <div class="puces">${tags(p.bonus, Object.keys(p.bonus))}</div>
+        ${Object.keys(p.perdus).length ? `<div class="perdu">Non utilisés (autre élément) : ${Object.entries(p.perdus).map(([k, v]) => `${v} ${esc(nom(k))}`).join(", ")}</div>` : ""}</div>`).join("")
+      : `<p class="aide">Aucun bonus de panoplie actif.</p>`;
+  } else if (ong === "survie" && r.survie) {
+    const s = r.survie, el = {neutralElementResistPercent: ["Neutre", "neutre"], earthElementResistPercent: ["Terre", "terre"], fireElementResistPercent: ["Feu", "feu"], waterElementResistPercent: ["Eau", "eau"], airElementResistPercent: ["Air", "air"]};
+    h = `<p>PV : ${fmt(s.pv_base)} de base + ${fmt(t.vitality || 0)} Vitalité = <b>${fmt(s.pv)}</b><br>PV effectifs : ${fmt(s.pv)} / (1 − ${s.resistance_moyenne} %) = <b>${fmt(s.pv_effectifs)}</b></p>
+      <table><tbody>${Object.entries(s.resistances_pct).map(([c, v]) => `<tr><td style="width:70px">${el[c][0]}</td><td><div class="barre"><span style="width:${Math.max(0, v) / s.plafond_resistance * 100}%;background:${COUL[el[c][1]]}"></span></div></td><td class="n" style="width:50px">${v} %</td></tr>`).join("")}</tbody></table>
+      <p class="aide">Barres sur l'échelle du plafond (${s.plafond_resistance} %).</p>
+      <div class="puces">${tags(t, ["neutralElementReduction","earthElementReduction","fireElementReduction","waterElementReduction","airElementReduction","criticalDamageReduction","pushDamageReduction","tackleEvade","tackleBlock","DodgeApLostProbability","DodgeMpLostProbability"])}</div>`;
+  } else if (ong === "liste") {
+    h = `<table><tbody>${r.items.map(it => `<tr><td><span class="objet">${icone(it.icone_id)}<span class="lien" data-item="${it.id}">${esc(it.nom)}</span></span>
+        ${it.dracorune ? `<span class="tag dr">${esc(it.dracorune.replace(":", " → "))}</span>` : ""}${it.amelioration ? `<span class="tag exo">${esc(it.amelioration)}</span>` : ""}</td><td class="n">${it.niveau}</td></tr>`).join("")}</tbody></table>
+      ${r.slots_dofus_libres ? `<p class="aide">${r.slots_dofus_libres} emplacement(s) Dofus libre(s) : aucun Dofus n'apporte rien d'utile.</p>` : ""}`;
+  } else if (ong === "stats") {
+    const der = r.derivees || {};
+    const familles = statsParFamille(Object.keys(t).filter(k => t[k]));
+    h = `<table><tbody>${familles.map(g => `<tr class="famille"><td colspan="2">${esc(g.nom)}</td></tr>` + g.codes.map(k => [k, t[k]]).map(([k, v]) => `<tr><td>${pastille(k)}${esc(nom(k))}${der[k] ? ` <span class="aide" title="Part tirée des caractéristiques (règle personnage.stats_derivees)">dont ${fmt(der[k])} des caractéristiques</span>` : ""}</td><td class="n stat-c" style="--cs:${couleurStat(k) || "inherit"}">${signe(v)}</td></tr>`).join("")).join("")}</tbody></table>
+      ${Object.keys(der).length ? `<p class="aide" style="margin-top:8px">Stats dérivées : Initiative = Force + Intelligence + Chance + Agilité ; Tacle = Agilité / 10 ; Fuite = Chance / 10 ; Retrait et Esquive PA/PM = Sagesse / 10 ; Prospection = 100 + Chance / 10 (parties entières, ajoutées aux bonus des objets).</p>` : ""}
+      <p class="aide">Stuff + personnage (parchemins et points de caractéristiques), sans la base de 7 PA et 3 PM. Calculé en ${r.duree_s} s.</p>`;
+  } else if (ong === "perso") {
+    const P = r.personnage;
+    if (!P) h = `<p class="aide">Pas d'information sur le personnage pour ce calcul.</p>`;
+    else {
+      const lignes = [...new Set([...Object.keys(P.parchemins || {}), ...Object.keys(P.repartition)])]
+        .sort((a, b) => (P.repartition[b]?.points || 0) - (P.repartition[a]?.points || 0) || (NOMS[a] || a).localeCompare(NOMS[b] || b));
+      h = `<h2 style="margin-top:4px">Points de caractéristiques conseillés</h2>
+        <p class="aide">${fmt(P.points_disponibles)} points (5 par niveau), répartis par l'optimiseur en même temps que le stuff. Coûts : 1 point pour 1 jusqu'à 100, 2 jusqu'à 200, 3 jusqu'à 300, puis 4 (Force, Intelligence, Chance, Agilité) ; 1 pour 1 en Vitalité ; 3 pour 1 en Sagesse.</p>
+        <table><thead><tr><th>Caractéristique</th><th class="n">Points</th><th class="n">Investi</th><th class="n">Parchemin</th><th class="n">Total</th></tr></thead><tbody>
+        ${lignes.map(s => `<tr><td>${pastille(s)}${esc(NOMS[s] || s)}</td><td class="n">${fmt(P.repartition[s]?.points || 0)}</td><td class="n"><b>${fmt(P.repartition[s]?.valeur || 0)}</b></td><td class="n">${fmt(P.parchemins?.[s] || 0)}</td><td class="n">${fmt(t[s] || 0)}</td></tr>`).join("")}
+        </tbody></table>
+        <p class="aide" style="margin-top:8px">Points utilisés : <b>${fmt(P.points_utilises)}</b> sur ${fmt(P.points_disponibles)}${P.points_restants ? ` (${P.points_restants} sans effet sur ce calcul : à placer en Vitalité, par exemple)` : ""}. Total = stuff + personnage.</p>`;
+    }
+  } else if (ong === "alternatives") {
+    h = `<p class="aide">Pour chaque objet du stuff : le meilleur stuff sans lui (calcul rapide, ~2 s par objet) et ce qui change. Utile si tu n'as pas un objet.</p>`;
+    if (!ALTERNATIVES) h += `<button class="principal" id="lancerAlternatives">Calculer les alternatives</button><div id="etatAlt" class="aide"></div>`;
+    else if (ALTERNATIVES.enCours) h += `<div class="barre" style="margin:8px 0"><i style="width:${Math.round(ALTERNATIVES.progression * 100)}%"></i></div><p class="aide">${esc(ALTERNATIVES.etape || "")}</p>`;
+    else if (ALTERNATIVES.erreur) h += `<p class="erreur">${esc(ALTERNATIVES.erreur)}</p>`;
+    else {
+      const parId = Object.fromEntries(r.items.map(i => [i.id, i]));
+      const unite = r.degats ? "dégâts / PA" : "";
+      h += ALTERNATIVES.lignes.sort((a, b) => (a.ecart ?? -1e9) - (b.ecart ?? -1e9)).map(l => {
+        const it = parId[l.item_id] || {nom: l.item_id};
+        const corps = l.impossible ? `<span class="erreur">Sans lui : ${esc(l.impossible)}</span>`
+          : `Sans lui : <b>${l.ecart ? fmt(l.ecart) + " " + unite : "≈ aucune perte"}</b>
+             <div class="rempl">${l.remplacants.length ? "Remplacé par : " + l.remplacants.map(x => `${icone(x.icone_id, "")}${esc(x.nom)}${x.dracorune ? ` (Dracorune ${esc(x.dracorune.split(":")[1] || x.dracorune.split(":")[0])})` : ""}`).join(", ") : "aucun objet nouveau"}${l.aussi_retires.length ? ` · retire aussi ${l.aussi_retires.map(i => esc(parId[i]?.nom || i)).join(", ")}` : ""}</div>`;
+        return `<div class="alt">${icone(it.icone_id, "")}<b>${esc(it.nom)}</b> <span class="aide">${esc(it.emplacement || "")}</span>
+          <button class="second" style="float:right;font-size:11px;padding:2px 6px" data-exclure="${l.item_id}" data-nom="${esc(it.nom)}">Je ne l'ai pas</button><div>${corps}</div></div>`;
+      }).join("") + `<p class="aide" style="margin-top:8px">Écarts mesurés en mode rapide (référence ${fmt(ALTERNATIVES.reference)}). « Je ne l'ai pas » ajoute l'objet aux objets exclus ; relance ensuite le calcul.</p>`;
+    }
+  }
+  const zone = $(Z.detail);
+  zone.innerHTML = h;
+  zone.querySelector("#lancerAlternatives")?.addEventListener("click", lancerAlternatives);
+  $$(`${Z.detail} [data-exclure]`).forEach(b => b.onclick = () => { exclure(+b.dataset.exclure, b.dataset.nom); b.textContent = "Exclu ✓"; b.disabled = true; });
+  $$(`${Z.detail} [data-item]`).forEach(e => e.onclick = () => ouvrirObjet(e.dataset.item));
+  // onglet Panoplies : objets de chaque panoplie (✓ = porté dans le stuff), clic → fiche de l'objet
+  const portes = r.items.map(i => i.id);
+  $$(`${Z.detail} .compoPanoZone`).forEach(async z => {
+    try {
+      const p = await panoplieComposition(+z.dataset.zone);
+      z.innerHTML = listePanoplie(p.items, null, portes);
+      z.querySelectorAll("[data-item]").forEach(e => e.onclick = () => ouvrirObjet(e.dataset.item));
+    } catch (e) {}
+  });
+}
+const PANOPLIES = new Map();
+const panoplieComposition = async id => { if (!PANOPLIES.has(id)) PANOPLIES.set(id, await api(`/api/panoplies/${id}`)); return PANOPLIES.get(id); };
+
+// ── carte « Caractéristiques » : points conseillés par l'optimiseur (rien avant le premier calcul)
+const CARACS_PERSO = [["strength", "Force", "var(--terre)"], ["intelligence", "Intelligence", "var(--feu)"],
+  ["chance", "Chance", "var(--eau)"], ["agility", "Agilité", "var(--air)"], ["vitality", "Vitalité", "#e07fa8"], ["wisdom", "Sagesse", "#b59be0"]];
+function afficherCartePerso(r, Z = ZONE_CALCUL) {
+  const P = r?.personnage, zone = $(Z.carte);
+  if (!P) { zone.hidden = true; return; }
+  zone.hidden = false;
+  zone.innerHTML = `<div class="titre"><span>Caractéristiques conseillées · <b>${fmt(P.points_utilises)}</b> / ${fmt(P.points_disponibles)} points${P.points_restants ? ` (${P.points_restants} libres)` : ""}</span></div>
+    <div class="carac">${CARACS_PERSO.map(([code, nomC, coul]) => {
+      const rp = P.repartition[code];
+      const parch = P.parchemins?.[code] || 0;
+      return `<div class="caseP"><div class="parch" title="Parchemin de ${esc(nomC)} : +${fmt(parch)}">${parch ? `<span class="long">parchemin ${fmt(parch)}</span><span class="court">parch. ${fmt(parch)}</span>` : "&nbsp;"}</div><div class="c ${rp ? "" : "vide"}" style="--coul:${coul}" title="${esc(nomC)} : ${rp ? `${fmt(rp.valeur)} investis pour ${fmt(rp.points)} points` : "aucun point"} + ${fmt(P.parchemins?.[code] || 0)} de parchemin ; total avec le stuff ${fmt(r.total[code] || 0)}">
+        <div class="n">${esc(nomC)}</div><div class="v">${rp ? "+" + fmt(rp.valeur) : "0"}</div>
+        <div class="d">${rp ? fmt(rp.points) + " pts" : "—"} · total ${fmt(r.total[code] || 0)}</div></div></div>`;
+    }).join("")}</div>`;
+}
+
+// ── alternatives : meilleur stuff sans chaque objet (calcul rapide côté serveur)
+async function arreterAlternatives() {                  // un nouveau calcul n'attend pas des alternatives devenues inutiles
+  const envoi = ENVOI_ALTERNATIVES; if (!envoi) return;
+  ENVOI_ALTERNATIVES = null; ALTERNATIVES = null; if (ONGLET === "alternatives") afficherDetail();
+  try { const {tache} = await envoi; await api(`/api/taches/${tache}/arreter`, {method: "POST"}); } catch (e) {}
+}
+async function lancerAlternatives() {
+  const r = RESULTAT; if (!r || !DERNIERE_DEMANDE) return;
+  if ($("#calculer").disabled) { $("#etatAlt").textContent = "Attends la fin du calcul en cours."; return; }
+  let envoi = null;
+  ALTERNATIVES = {enCours: true, progression: 0, etape: "démarrage"}; afficherDetail();
+  try {
+    ENVOI_ALTERNATIVES = envoi = api("/api/alternatives", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({demande: DERNIERE_DEMANDE, items: r.items.map(i => i.id), valeur: r.degats ? r.degats.score_par_pa : r.score})});
+    const {tache} = await envoi;
+    while (true) {
+      const t = await api(`/api/taches/${tache}`);
+      if (ENVOI_ALTERNATIVES !== envoi) return;         // arrêtées par un nouveau calcul
+      if (t.etat === "termine") { ALTERNATIVES = {lignes: t.resultat.alternatives, reference: t.resultat.valeur_reference}; break; }
+      if (t.etat === "erreur") { ALTERNATIVES = {erreur: t.erreur}; break; }
+      ALTERNATIVES = {enCours: true, progression: t.progression || 0, etape: t.etape};
+      if (ONGLET === "alternatives") afficherDetail();
+      await new Promise(res => setTimeout(res, 500));
+    }
+  } catch (e) {
+    if (ENVOI_ALTERNATIVES !== envoi) return;
+    ALTERNATIVES = {erreur: e.message};
+  }
+  ENVOI_ALTERNATIVES = null;
+  if (ONGLET === "alternatives") afficherDetail();
+}
+
+// ── stuffs sauvegardés : 8 emplacements (local/sauvegardes.json sur le serveur), instantanés en lecture seule
+const dateFr = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("fr-FR", {dateStyle: "short", timeStyle: "short"}); };
+function resumeStuff(r, demande) {                       // quelques chiffres pour la liste des emplacements
+  // éléments joués dans l'ordre de la demande (sans « Sorts cochés ») ; à défaut, ceux du résultat
+  const codes = demande?.elements?.length ? demande.elements : Object.keys(r.degats_elements || {}).filter(e => e !== "sorts");
+  const elements = codes.map(e => ELEMS_NOMS[e] || e);
+  const classe = CLASSES.find(c => c.id === CLASSE_CALCUL)?.nom || null;
+  return {niveau: demande?.niveau ?? null, classe, elements, score_par_pa: r.degats?.score_par_pa ?? null,
+          pa: r.pa ?? null, pm: r.pm ?? null, crit: r.crit ?? null, nb_items: r.items.length};
+}
+function texteResume(x) {
+  const z = x.resume || {};
+  return [z.niveau != null ? `niv. ${z.niveau}` : "", z.classe || "", (z.elements || []).join(" + "),
+          z.score_par_pa != null ? `${fmt(z.score_par_pa)} / PA` : "", z.pa != null ? `${z.pa} PA · ${z.pm} PM` : "",
+          x.date ? dateFr(x.date) : ""].filter(Boolean).join(" · ");
+}
+function htmlEmplacements(liste, actif, choix) {
+  return liste.map(x => `<button class="emp ${x.vide ? "vide" : ""} ${choix ? "choix" : ""} ${x.emplacement === actif ? "actif" : ""}" data-n="${x.emplacement}">
+      <span class="num">${x.emplacement}</span>
+      <span class="nomEmp">${x.vide ? "Emplacement libre" : esc(x.nom)}</span>
+      <span class="infoEmp">${x.vide ? "&nbsp;" : esc(texteResume(x))}</span></button>`).join("");
+}
+let EMPLACEMENTS = [], CLASSE_CALCUL = null;              // classe choisie au moment du calcul (nom des sauvegardes)
+// nom proposé : la classe puis les éléments joués (« Crâ Air Feu ») ; sans classe, les éléments seuls
+function nomParDefaut(resume) {
+  return [resume.classe, ...resume.elements].filter(Boolean).join(" ") || "Stuff";
+}
+async function chargerEmplacements() {
+  try { EMPLACEMENTS = await api("/api/sauvegardes"); }
+  catch (e) { $("#emplacements").innerHTML = `<p class="erreur">${esc(e.message)}</p>`; return; }
+  $("#emplacements").innerHTML = htmlEmplacements(EMPLACEMENTS, SAUVEGARDE?.emplacement);
+  $$("#emplacements .emp").forEach(b => b.onclick = () => { if (!b.classList.contains("vide")) afficherSauvegarde(+b.dataset.n); });
+  if (SAUVEGARDE && EMPLACEMENTS.find(x => x.emplacement === SAUVEGARDE.emplacement)?.vide) viderVueSauvegarde();
+}
+function viderVueSauvegarde() {
+  SAUVEGARDE = null; $("#actionsSv").hidden = true; $("#svLibDofus").hidden = true;
+  for (const id of ["#enteteSv", "#demandeSv", "#svKpis", "#svPantin", "#svRangeeBas", "#svRangeeDofus"]) $(id).innerHTML = "";
+  $("#svCartePerso").hidden = true;
+  $("#svDetail").innerHTML = `<p class="aide">Choisis un emplacement pour voir son stuff.</p>`;
+}
+function texteDemande(d) {
+  if (!d) return "";
+  const m = Object.entries(d.minimums || {}).filter(([, v]) => v).map(([k, v]) => `${nom(k)} ≥ ${v}${k === "criticalHit" ? " %" : ""}`);
+  const x = Object.entries(d.maximums || {}).filter(([, v]) => v != null).map(([k, v]) => `${nom(k)} ≤ ${v}`);
+  return [`Niveau ${d.niveau}`, (d.elements || []).map(e => ELEMS_NOMS[e] || e).join(" + ") || "aucun élément",
+          (d.elements || []).length > 1 ? (d.mode_elements === "pondere" ? "pondéré" : "équilibré") : "",
+          d.sorts?.length ? `${d.sorts.length} sort(s) coché(s)` : "", ...m, ...x,
+          // (sauvegardes d'avant la 3.5.0 : pas de filtre, rien à afficher)
+          !("niveau_min_objets" in d) ? "" : d.niveau_min_objets === 0 ? "objets de tous niveaux" : `objets niv. ≥ ${d.niveau_min_objets ?? Math.max(0, d.niveau - 10)}`,
+          d.bonus?.length ? "puis " + d.bonus.map(nom).join(", ") : "",
+          d.items_imposes?.length ? `${d.items_imposes.length} objet(s) imposé(s)` : "",
+          d.exclus?.length ? `${d.exclus.length} objet(s) exclu(s)` : ""].filter(Boolean).join(" · ");
+}
+async function afficherSauvegarde(n) {
+  let s;
+  try { s = await api(`/api/sauvegardes/${n}`); } catch (e) { $("#svDetail").innerHTML = `<p class="erreur">${esc(e.message)}</p>`; return; }
+  SAUVEGARDE = s;
+  $$("#emplacements .emp").forEach(b => b.classList.toggle("actif", +b.dataset.n === n));
+  $("#enteteSv").innerHTML = `<span class="titre">${n}. ${esc(s.nom)}</span><span class="aide">enregistré le ${esc(dateFr(s.date))}${s.version_code ? ` · site v${esc(s.version_code)}` : ""}${s.resultat.arrete ? " · calcul arrêté avant la fin" : ""}</span>`;
+  $("#demandeSv").textContent = texteDemande(s.demande);
+  afficherKpis(s.resultat, ZONE_SV);
+  afficherCartePerso(s.resultat, ZONE_SV);
+  dessinerPantin(s.resultat, ZONE_SV, s.imposes);
+  $("#svLibDofus").hidden = false;
+  afficherDetail(ZONE_SV);
+  $("#actionsSv").hidden = false; desarmerEffacer();
+  if (innerWidth <= 1250) $("#enteteSv").scrollIntoView({behavior: "smooth", block: "start"});   // une colonne : le stuff est sous la liste
+}
+$$("#ongletsSv button").forEach(b => b.onclick = () => {
+  $$("#ongletsSv button").forEach(x => x.classList.remove("actif")); b.classList.add("actif");
+  ONGLET_SV = b.dataset.d; afficherDetail(ZONE_SV);
+});
+// effacer : un premier clic arme le bouton, un second (dans les 4 s) confirme ; rien d'autre n'est modifiable
+let MINUTERIE_EFFACER = null;
+function desarmerEffacer() { clearTimeout(MINUTERIE_EFFACER); $("#effacerSv").classList.remove("arme"); $("#effacerSv").textContent = "Effacer cet emplacement"; }
+$("#effacerSv").onclick = async () => {
+  const b = $("#effacerSv");
+  if (!SAUVEGARDE) return;
+  if (!b.classList.contains("arme")) {
+    b.classList.add("arme"); b.textContent = `Effacer « ${SAUVEGARDE.nom} » ? Clique encore pour confirmer`;
+    MINUTERIE_EFFACER = setTimeout(desarmerEffacer, 4000); return;
+  }
+  desarmerEffacer();
+  try { await api(`/api/sauvegardes/${SAUVEGARDE.emplacement}`, {method: "DELETE"}); } catch (e) { alerteSv(e.message); return; }
+  viderVueSauvegarde(); chargerEmplacements();
+};
+function alerteSv(msg) { $("#svDetail").innerHTML = `<p class="erreur">${esc(msg)}</p>`; }
+// enregistrer le stuff calculé : nom + choix de l'emplacement ; un emplacement occupé demande un second clic pour être écrasé
+$("#enregistrerStuff").onclick = async () => {
+  const r = RESULTAT; if (!r || r.provisoire) return;
+  const demande = DERNIERE_DEMANDE ? JSON.parse(JSON.stringify(DERNIERE_DEMANDE)) : null;
+  const imposes = IMPOSES_CALCUL;
+  let liste;
+  try { liste = await api("/api/sauvegardes"); } catch (e) { $("#etat").className = "erreur"; $("#etat").textContent = e.message; return; }
+  const resume = resumeStuff(r, demande);
+  const nomDefaut = nomParDefaut(resume);
+  let arme = null;
+  $("#modaleContenu").innerHTML = `<div class="entete-modale"><h2>Enregistrer ce stuff</h2><button class="fermer" title="Fermer">×</button></div>
+    <label for="nomSv" style="margin-top:0">Nom</label><input id="nomSv" maxlength="80" value="${esc(nomDefaut)}">
+    <label>Emplacement</label><div class="emplacements" id="choixEmp">${htmlEmplacements(liste, null, true)}</div>
+    <p class="erreurImp" id="erreurSv"></p>
+    <p class="aide">Le stuff est gardé tel quel, en lecture seule, dans l'onglet Sauvegardes. Un emplacement occupé est remplacé après confirmation.</p>`;
+  $("#modale").classList.add("ouverte");
+  $("#modaleContenu .fermer").onclick = () => $("#modale").classList.remove("ouverte");
+  $$("#choixEmp .emp").forEach(b => b.onclick = async () => {
+    const n = +b.dataset.n, x = liste.find(y => y.emplacement === n);
+    if (!x.vide && arme !== n) {                        // occupé : premier clic = demande de confirmation
+      $$("#choixEmp .emp.arme").forEach(e => { e.classList.remove("arme"); e.querySelector(".infoEmp").textContent = texteResume(liste.find(y => y.emplacement === +e.dataset.n)); });
+      arme = n; b.classList.add("arme"); b.querySelector(".infoEmp").textContent = "Écraser ce stuff ? Clique encore pour confirmer"; return;
+    }
+    $$("#choixEmp .emp").forEach(e => e.disabled = true);
+    try {
+      await api(`/api/sauvegardes/${n}`, {method: "PUT", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({nom: $("#nomSv").value, demande, resultat: r, imposes, resume})});
+    } catch (e) { $("#erreurSv").textContent = e.message; $$("#choixEmp .emp").forEach(e => e.disabled = false); return; }
+    $("#modale").classList.remove("ouverte");
+    $("#etat").className = ""; $("#etat").textContent = `Stuff enregistré dans l'emplacement ${n} (onglet Sauvegardes).`;
+    if (SAUVEGARDE?.emplacement === n) viderVueSauvegarde();
+  });
+};
+
+// ── fiche objet
+async function ouvrirObjet(id) {
+  const jeton = ++N_FENETRE;
+  let it;
+  try { it = await ficheObjet(+id); }
+  catch (e) {
+    if (jeton !== N_FENETRE) return;
+    $("#modaleContenu").innerHTML = `<div class="entete-modale"><h2>Objet</h2><button class="fermer" title="Fermer">×</button></div><p class="erreur">${esc(e.message)}</p>`;
+    $("#modale").classList.add("ouverte");
+    $("#modaleContenu .fermer").onclick = () => $("#modale").classList.remove("ouverte");
+    return;
+  }
+  if (jeton !== N_FENETRE) return;                    // une autre fenêtre a été ouverte entre-temps
+  const runes = (it.trans_runes || (it.trans_pata_cri_possible ? ["pata_cri"] : [])).map(r => ({pata_cri: "Pata Cri", ta_do_per_so: "Ta Do Per So", pata_do_cri: "Pata Do Cri"})[r] || r);
+  const oui = v => v ? `<b style="color:var(--accent2)">oui</b>` : "non";
+  let h = `<div class="entete-modale"><h2>Objet</h2><button class="fermer" title="Fermer">×</button></div>
+    <div class="fiche">${ficheHtml(it, null, null, null)}
+    <div class="bloc"><b>Forgemagie</b> Exo PA : ${oui(it.exo_pa_possible)} · Exo PM : ${oui(it.exo_pm_possible)} · Exo PO : ${oui(it.exo_po_possible)} · Runes de transcendance : ${runes.length ? esc(runes.join(", ")) : "aucune"} · Dracorune : ${oui(it.dracorune_possible)}</div>`;
+  if (it.variantes.length) h += `<div class="bloc"><details><summary>${it.variantes.length} variante(s) Dracorune</summary><table style="margin-top:6px"><tbody>${it.variantes.map(v => `<tr><td style="white-space:nowrap">${esc(v.dracorune)}${v.element ? " → " + esc(v.element) : ""}</td><td>${tags(v.ajoutees, Object.keys(v.ajoutees))}</td></tr>`).join("")}</tbody></table></details></div>`;
+  h += `</div>`;
+  // exclure (« je ne l'ai pas ») ou ne plus exclure, comme depuis le mannequin
+  const exclu = objetsExclus.has(it.id), panoEx = it.panoplie_id && panosExclues.has(it.panoplie_id);
+  h += `<div class="boutonsImp">${exclu ? `<button class="second" id="ficheInclure">Ne plus exclure</button>`
+         : `<button class="second danger" id="ficheExclure" title="Je n'ai pas cet objet : il ne sera plus proposé">Exclure cet objet</button>`}${
+         it.panoplie_id ? (panoEx ? `<button class="second" id="fichePanoInclure">Ne plus exclure la panoplie</button>`
+           : `<button class="second danger" id="fichePanoExclure" title="Aucun objet de « ${esc(it.panoplie)} » ne sera proposé">Exclure la panoplie</button>`) : ""}</div>
+       ${exclu ? `<p class="aide" style="margin-top:8px">Objet exclu : il n'est plus proposé par les calculs.</p>` : ""}
+       ${panoEx ? `<p class="aide" style="margin-top:8px">Panoplie « ${esc(it.panoplie)} » exclue : aucun de ses objets n'est proposé.</p>` : ""}`;
+  $("#modaleContenu").innerHTML = h; $("#modale").classList.add("ouverte");
+  $("#modaleContenu .fermer").onclick = () => $("#modale").classList.remove("ouverte");
+  $$("#modaleContenu .compoPano [data-item]").forEach(e => { if (+e.dataset.item !== it.id) e.onclick = () => ouvrirObjet(e.dataset.item); });
+  if ($("#ficheExclure")) $("#ficheExclure").onclick = () => {
+    for (const [c, o] of Object.entries(IMPOSES)) if (o.id === it.id) delete IMPOSES[c];   // exclu ⇒ plus imposé
+    exclure(it.id, it.nom); enregistrerImposes(); ouvrirObjet(it.id);
+  };
+  if ($("#ficheInclure")) $("#ficheInclure").onclick = () => {
+    objetsExclus.delete(it.id); majIE(); ouvrirObjet(it.id);
+  };
+  if ($("#fichePanoExclure")) $("#fichePanoExclure").onclick = () => {
+    const ids = (it.panoplie_items || []).map(x => x.id);
+    for (const [c, o] of Object.entries(IMPOSES)) if (ids.includes(o.id)) delete IMPOSES[c];   // exclue ⇒ plus imposée
+    panosImposees.delete(it.panoplie_id); panosExclues.set(it.panoplie_id, {nom: it.panoplie, items: ids});
+    enregistrerImposes(); majIE(); ouvrirObjet(it.id);
+  };
+  if ($("#fichePanoInclure")) $("#fichePanoInclure").onclick = () => { panosExclues.delete(it.panoplie_id); majIE(); ouvrirObjet(it.id); };
+}
+$("#modale").onclick = e => { if (e.target.id === "modale") e.target.classList.remove("ouverte"); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#modale").classList.remove("ouverte"); });
+
+// ── vue objets
+let N_RECH_OBJETS = 0;
+async function chercherObjets() {
+  const n = ++N_RECH_OBJETS;                             // seule la dernière recherche lancée s'affiche (frappe rapide)
+  let res;
+  try { res = await api(`/api/items?q=${encodeURIComponent($("#rechNom").value)}&categorie=${$("#rechCat").value}&niveau_max=${$("#rechNiv").value || 200}&limite=100`); }
+  catch (e) { if (n === N_RECH_OBJETS) $("#tableObjets").innerHTML = `<tr><td class="erreur">${esc(e.message)}</td></tr>`; return; }
+  if (n !== N_RECH_OBJETS) return;
+  $("#tableObjets").innerHTML = res.map(r => `<tr><td><span class="objet">${icone(r.icone_id)}<span class="lien" data-item="${r.id}">${esc(r.nom)}</span></span></td><td>${esc(r.categorie)}</td><td class="n">${r.niveau}</td><td>${esc(r.panoplie || "")}</td><td>${tags(r.stats, toutesCles(r.stats))}</td><td class="n">${r.nb_variantes || ""}</td></tr>`).join("");
+  $$("#tableObjets [data-item]").forEach(e => e.onclick = () => ouvrirObjet(e.dataset.item));
+}
+["#rechNom", "#rechCat", "#rechNiv"].forEach(s => $(s).addEventListener("input", () => { clearTimeout(minuteur); minuteur = setTimeout(chercherObjets, 250); }));
+
+// ── vue règles
+async function chargerRegles() { $("#texteRegles").value = await api("/api/regles-projet"); }
+$("#enregistrerRegles").onclick = async () => {
+  try { const r = await api("/api/regles-projet", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify({contenu: $("#texteRegles").value})}); $("#msgRegles").textContent = r.message; }
+  catch (e) { $("#msgRegles").textContent = "Erreur : " + e.message; }
+};
+let confirmerReinit = false;
+$("#reinitRegles").onclick = async () => {
+  if (!confirmerReinit) { confirmerReinit = true; $("#msgRegles").textContent = "Clique encore une fois pour confirmer."; return; }
+  confirmerReinit = false;
+  try { const r = await api("/api/regles-projet", {method: "DELETE"}); $("#msgRegles").textContent = r.message; await chargerRegles(); }
+  catch (e) { $("#msgRegles").textContent = "Erreur : " + e.message; }
+};
+
+// ── vue import
+async function chargerRapport() { try { $("#rapport").textContent = await api("/api/rapport"); } catch (e) { $("#rapport").textContent = e.message; } }
+$("#lancerImport").onclick = async () => {
+  $("#lancerImport").disabled = true; $("#journalImport").hidden = false;
+  try {
+    const {tache} = await api("/api/import", {method: "POST"});
+    while (true) {
+      const t = await api(`/api/taches/${tache}`);
+      $("#journalImport").textContent = `${t.etat} · ${t.duree} s\n` + t.journal.join("\n"); $("#journalImport").scrollTop = 1e9;
+      if (t.etat === "termine" || t.etat === "erreur") break;
+      await new Promise(r => setTimeout(r, 1500));
+    }
+  } catch (e) { $("#journalImport").textContent += `\nErreur : ${e.message}`; }
+  FICHES.clear(); OPTIONS_OBJ.clear(); PANOPLIES.clear();   // données peut-être changées : fiches relues
+  $("#lancerImport").disabled = false; init(); chargerRapport();
+};
+
+init(); chargerMinimums(); majIE();
+$("#dracoMax").value = lireMemo("draco_max", "");
+afficherSorts();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Icône du site (et de l'application installée) : bouclier doré traversé d'une épée -->
+  <rect width="108" height="108" rx="22" fill="#14171d"/>
+  <path fill="#e0a84b" d="M54,18 L82,28 L82,51 C82,68 69,80 54,87 C39,80 26,68 26,51 L26,28 Z"/>
+  <path fill="#14171d" d="M54,24.5 L75.5,32.5 L75.5,51 C75.5,63.5 66,72.5 54,78.5 C42,72.5 32.5,63.5 32.5,51 L32.5,32.5 Z"/>
+  <path fill="#e8e6e3" d="M52,29 L56,29 L56,64 L52,64 Z M52,29 L54,24 L56,29 Z"/>
+  <path fill="#e0a84b" d="M45,62 L63,62 L63,66.5 L45,66.5 Z M52,66.5 L56,66.5 L56,74 L52,74 Z"/>
+</svg>

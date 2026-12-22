@@ -1,0 +1,27 @@
+/* Application autonome (téléphone) : on masque ce qui n'a de sens que sur le serveur
+   (mise à jour du site, import des données, édition des règles du projet) */
+#boutonMaj, nav button[data-vue="import"], nav button[data-vue="regles"], #import, #regles { display: none !important; }
+/* zones tactiles un peu plus grandes et pas de zoom automatique sur les champs (iOS/Android : police ≥ 16 px) */
+@media (max-width: 700px) {
+  input, select, textarea { font-size: 16px !important; }
+  nav button { padding: 9px 12px; }
+  .bouton-reset { bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 700px) {
+  .vue.pleine { padding: 10px; }
+  .carte { padding: 12px; }
+  /* onglet Objets : une fiche compacte par objet au lieu d'un tableau à 6 colonnes trop large */
+  #objets table, #objets tbody { display: block; }
+  #objets thead, #tableObjets td:nth-child(6) { display: none; }
+  #tableObjets tr { display: grid; grid-template-columns: auto auto 1fr; gap: 2px 10px; padding: 8px 2px; border-bottom: 1px solid #252932; }
+  #tableObjets td { padding: 0; border: 0; min-width: 0; }
+  #tableObjets td:nth-child(1), #tableObjets td:nth-child(5) { grid-column: 1 / -1; }
+  #tableObjets td:nth-child(2), #tableObjets td:nth-child(3), #tableObjets td:nth-child(4) { font-size: 11.5px; color: var(--doux); }
+  #tableObjets td:nth-child(3)::before { content: "niv. "; }
+  #tableObjets td:nth-child(4) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* tableaux des onglets de détail : défilement horizontal dans leur cadre plutôt que hors de l'écran */
+  #detail { overflow-x: auto; }
+  /* mannequin : la colonne centrale se resserre pour laisser les cases dans l'écran */
+  .pantin { grid-template-columns: var(--case) minmax(0, 1fr) var(--case); gap: 10px 12px; margin-left: 10px; margin-right: 10px; }
+  .modale .carte { width: 100%; max-height: 100%; }
+}

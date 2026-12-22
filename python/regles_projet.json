@@ -1,0 +1,1164 @@
+{
+  "_commentaire": "Règles validées par le porteur du projet. Elles font foi sur les données du jeu. Modifiables puis relancer le pipeline.",
+  "version_majeure": "3.8",
+  "source": {
+    "depot": "dofusdude/dofus3-main",
+    "fichiers": [
+      "items.json",
+      "item_types.json",
+      "item_sets.json",
+      "effects.json",
+      "characteristics.json",
+      "evol_effects.json",
+      "spells.json",
+      "fr.json",
+      "breeds.json",
+      "spell_levels.json",
+      "spell_variants.json",
+      "spell_states.json"
+    ],
+    "images": {
+      "fichier": "items_images_128.tar.gz",
+      "modele": "{icone}-128.png",
+      "garder_archive": false
+    },
+    "images_sorts": {
+      "fichier": "spell_images_96.tar.gz",
+      "modele": "sort_{icone}-96.png",
+      "garder_archive": false
+    },
+    "images_classes": {
+      "fichier": "class_head_images_64.tar.gz",
+      "modele": "Head_{icone}-64.png",
+      "garder_archive": false
+    }
+  },
+  "personnage": {
+    "niveau": 200,
+    "base": {
+      "actionPoints": 7,
+      "movementPoints": 3
+    },
+    "objectif": {
+      "actionPoints": 12,
+      "movementPoints": 6
+    },
+    "plafond": {
+      "actionPoints": 12,
+      "movementPoints": 6
+    },
+    "points_par_niveau": 5,
+    "_points": "Points de caractéristiques gagnés par niveau (995 au niveau 200). L'optimiseur choisit leur répartition en même temps que le stuff, avec les coûts ci-dessous, et la conseille.",
+    "couts_points": {
+      "_commentaire": "Coût en points d'un point de caractéristique (mise à jour 2.30, toujours en vigueur). Paliers : [jusqu'à, coût] ; null = au-delà. Les parchemins ne comptent pas dans les paliers.",
+      "paliers_elementaires": [
+        [
+          100,
+          1
+        ],
+        [
+          200,
+          2
+        ],
+        [
+          300,
+          3
+        ],
+        [
+          null,
+          4
+        ]
+      ],
+      "elementaires": [
+        "strength",
+        "intelligence",
+        "chance",
+        "agility"
+      ],
+      "vitality": 1,
+      "wisdom": 3
+    },
+    "parchemins": {
+      "strength": 100,
+      "intelligence": 100,
+      "chance": 100,
+      "agility": 100,
+      "vitality": 100,
+      "wisdom": 100
+    },
+    "_parchemins": "Points de parchemins (100 au maximum par caractéristique), ajoutés au personnage.",
+    "stats_derivees": {
+      "_commentaire": "Stats dérivées des caractéristiques : valeur = base + partie entière(Σ coefficient × source / diviseur), ajoutée aux bonus des objets. Sources : caractéristiques totales (objets, panoplies, points investis, parchemins). Valeurs par défaut (sources : Dofus Wiki « Characteristic », guide papycha.fr d'août 2026, notes de version 2.2) : Initiative = Force + Intelligence + Chance + Agilité ; Tacle = Agilité / 10 ; Fuite = Chance / 10 (ancienne règle : Agilité / 10) ; Retrait et Esquive PA/PM = Sagesse / 10 ; Prospection = 100 + Chance / 10. À vérifier en jeu ; une stat retirée de cette liste n'est plus dérivée.",
+      "initiative": {
+        "sources": {
+          "strength": 1,
+          "intelligence": 1,
+          "chance": 1,
+          "agility": 1
+        },
+        "diviseur": 1
+      },
+      "tackleBlock": {
+        "sources": {
+          "agility": 1
+        },
+        "diviseur": 10
+      },
+      "tackleEvade": {
+        "sources": {
+          "chance": 1
+        },
+        "diviseur": 10
+      },
+      "apReduction": {
+        "sources": {
+          "wisdom": 1
+        },
+        "diviseur": 10
+      },
+      "mpReduction": {
+        "sources": {
+          "wisdom": 1
+        },
+        "diviseur": 10
+      },
+      "DodgeApLostProbability": {
+        "sources": {
+          "wisdom": 1
+        },
+        "diviseur": 10
+      },
+      "DodgeMpLostProbability": {
+        "sources": {
+          "wisdom": 1
+        },
+        "diviseur": 10
+      },
+      "magicFind": {
+        "base": 100,
+        "sources": {
+          "chance": 1
+        },
+        "diviseur": 10
+      }
+    }
+  },
+  "perimetre": {
+    "_commentaire": "Catégorie par supertype Ankama ; les supertypes 12 et 13 sont départagés par type.",
+    "supertypes": {
+      "1": "amulette",
+      "2": "arme",
+      "3": "anneau",
+      "4": "ceinture",
+      "5": "bottes",
+      "7": "bouclier",
+      "10": "coiffe",
+      "11": "cape"
+    },
+    "types": {
+      "18": "familier",
+      "121": "montilier",
+      "331": "monture",
+      "332": "monture",
+      "333": "monture",
+      "23": "dofus",
+      "151": "trophee",
+      "217": "prysmaradite"
+    },
+    "supertypes_a_surveiller": [
+      "12",
+      "13"
+    ],
+    "forgemageables": [
+      "coiffe",
+      "cape",
+      "amulette",
+      "anneau",
+      "ceinture",
+      "bottes",
+      "bouclier",
+      "arme"
+    ],
+    "niveau_max_familier": 100,
+    "niveau_max_monture": 200
+  },
+  "effets": {
+    "_commentaire": "Effets non-stat conservés comme effets spéciaux. Les autres sont ignorés et comptés dans le rapport.",
+    "sort_passif": [
+      1175
+    ],
+    "sort_actif": [
+      722
+    ],
+    "plafond_stat": [
+      2897
+    ],
+    "autres_passifs": [
+      2967
+    ],
+    "categorie_modif_sort": 3,
+    "categorie_degats_arme": 2,
+    "marqueur_dracorune_impossible": 4280
+  },
+  "calcul": {
+    "_commentaire": "Règles du calcul de stuff (côté site). Les catégories exclues restent en base mais ne sont jamais proposées.",
+    "categories_exclues": [
+      "trophee",
+      "prysmaradite"
+    ],
+    "_categories_activables": "Catégories exclues par défaut que le site peut réactiver pour un calcul (cases « Trophées » et « Prysmaradites »), avec leur nom affiché.",
+    "categories_activables": {
+      "trophee": "Trophées",
+      "prysmaradite": "Prysmaradites"
+    },
+    "_niveau_min_objets": "Niveau minimum des objets d'équipement proposés au calcul (filtre vers le bas, pour accélérer). Le site le règle à chaque calcul ; case vide = niveau du personnage moins ecart_defaut (190 au niveau 200). Seules les catégories listées sont filtrées : Dofus, trophées, prysmaradites, familiers et montures ne le sont jamais (beaucoup des meilleurs sont de bas niveau). Les objets imposés et les panoplies imposées au complet passent toujours.",
+    "niveau_min_objets": {
+      "ecart_defaut": 10,
+      "categories": ["coiffe", "cape", "amulette", "anneau", "ceinture", "bottes", "arme", "bouclier"]
+    },
+    "_max_par_categorie": "Nombre maximum d'objets d'une catégorie dans un stuff : une seule Prysmaradite (premier emplacement Dofus/trophée). Deux trophées identiques sont déjà impossibles (un objet ne s'équipe qu'une fois) ; mineur, normal et majeur d'un même type se cumulent.",
+    "max_par_categorie": {
+      "prysmaradite": 1
+    },
+    "exclure_items_de_classe": true,
+    "items_exclus": [],
+    "emplacements": [
+      {
+        "nom": "coiffe",
+        "categories": [
+          "coiffe"
+        ],
+        "nombre": 1
+      },
+      {
+        "nom": "cape",
+        "categories": [
+          "cape"
+        ],
+        "nombre": 1
+      },
+      {
+        "nom": "amulette",
+        "categories": [
+          "amulette"
+        ],
+        "nombre": 1
+      },
+      {
+        "nom": "anneaux",
+        "categories": [
+          "anneau"
+        ],
+        "nombre": 2
+      },
+      {
+        "nom": "ceinture",
+        "categories": [
+          "ceinture"
+        ],
+        "nombre": 1
+      },
+      {
+        "nom": "bottes",
+        "categories": [
+          "bottes"
+        ],
+        "nombre": 1
+      },
+      {
+        "nom": "arme",
+        "categories": [
+          "arme"
+        ],
+        "nombre": 1
+      },
+      {
+        "nom": "bouclier",
+        "categories": [
+          "bouclier"
+        ],
+        "nombre": 1
+      },
+      {
+        "nom": "familier",
+        "categories": [
+          "familier",
+          "montilier",
+          "monture"
+        ],
+        "nombre": 1
+      },
+      {
+        "nom": "dofus",
+        "categories": [
+          "dofus",
+          "trophee",
+          "prysmaradite"
+        ],
+        "nombre": 6
+      }
+    ],
+    "minimums": {
+      "_commentaire": "Minimums proposés sur le site, par famille. Toute stat présente dans la base mais absente des familles est ajoutée automatiquement dans « Autres ». Trois minimums spéciaux : pv_effectifs, resistances_pct_toutes, resistances_fixes_toutes.",
+      "plafond_resistance_pct": 50,
+      "pv_base": {
+        "_commentaire": "PV de base du personnage (sans stuff ni Vitalité) selon son niveau : 55 au niveau 1, +5 par niveau, 1 050 au niveau 200 (source : Dofus Wiki, page Characteristic). La table « par_niveau_table » fait foi ; au-delà (ou si elle manque) : constante + par_niveau × niveau.",
+        "constante": 50,
+        "par_niveau": 5,
+        "par_niveau_table": {
+          "1": 55,
+          "2": 60,
+          "3": 65,
+          "4": 70,
+          "5": 75,
+          "6": 80,
+          "7": 85,
+          "8": 90,
+          "9": 95,
+          "10": 100,
+          "11": 105,
+          "12": 110,
+          "13": 115,
+          "14": 120,
+          "15": 125,
+          "16": 130,
+          "17": 135,
+          "18": 140,
+          "19": 145,
+          "20": 150,
+          "21": 155,
+          "22": 160,
+          "23": 165,
+          "24": 170,
+          "25": 175,
+          "26": 180,
+          "27": 185,
+          "28": 190,
+          "29": 195,
+          "30": 200,
+          "31": 205,
+          "32": 210,
+          "33": 215,
+          "34": 220,
+          "35": 225,
+          "36": 230,
+          "37": 235,
+          "38": 240,
+          "39": 245,
+          "40": 250,
+          "41": 255,
+          "42": 260,
+          "43": 265,
+          "44": 270,
+          "45": 275,
+          "46": 280,
+          "47": 285,
+          "48": 290,
+          "49": 295,
+          "50": 300,
+          "51": 305,
+          "52": 310,
+          "53": 315,
+          "54": 320,
+          "55": 325,
+          "56": 330,
+          "57": 335,
+          "58": 340,
+          "59": 345,
+          "60": 350,
+          "61": 355,
+          "62": 360,
+          "63": 365,
+          "64": 370,
+          "65": 375,
+          "66": 380,
+          "67": 385,
+          "68": 390,
+          "69": 395,
+          "70": 400,
+          "71": 405,
+          "72": 410,
+          "73": 415,
+          "74": 420,
+          "75": 425,
+          "76": 430,
+          "77": 435,
+          "78": 440,
+          "79": 445,
+          "80": 450,
+          "81": 455,
+          "82": 460,
+          "83": 465,
+          "84": 470,
+          "85": 475,
+          "86": 480,
+          "87": 485,
+          "88": 490,
+          "89": 495,
+          "90": 500,
+          "91": 505,
+          "92": 510,
+          "93": 515,
+          "94": 520,
+          "95": 525,
+          "96": 530,
+          "97": 535,
+          "98": 540,
+          "99": 545,
+          "100": 550,
+          "101": 555,
+          "102": 560,
+          "103": 565,
+          "104": 570,
+          "105": 575,
+          "106": 580,
+          "107": 585,
+          "108": 590,
+          "109": 595,
+          "110": 600,
+          "111": 605,
+          "112": 610,
+          "113": 615,
+          "114": 620,
+          "115": 625,
+          "116": 630,
+          "117": 635,
+          "118": 640,
+          "119": 645,
+          "120": 650,
+          "121": 655,
+          "122": 660,
+          "123": 665,
+          "124": 670,
+          "125": 675,
+          "126": 680,
+          "127": 685,
+          "128": 690,
+          "129": 695,
+          "130": 700,
+          "131": 705,
+          "132": 710,
+          "133": 715,
+          "134": 720,
+          "135": 725,
+          "136": 730,
+          "137": 735,
+          "138": 740,
+          "139": 745,
+          "140": 750,
+          "141": 755,
+          "142": 760,
+          "143": 765,
+          "144": 770,
+          "145": 775,
+          "146": 780,
+          "147": 785,
+          "148": 790,
+          "149": 795,
+          "150": 800,
+          "151": 805,
+          "152": 810,
+          "153": 815,
+          "154": 820,
+          "155": 825,
+          "156": 830,
+          "157": 835,
+          "158": 840,
+          "159": 845,
+          "160": 850,
+          "161": 855,
+          "162": 860,
+          "163": 865,
+          "164": 870,
+          "165": 875,
+          "166": 880,
+          "167": 885,
+          "168": 890,
+          "169": 895,
+          "170": 900,
+          "171": 905,
+          "172": 910,
+          "173": 915,
+          "174": 920,
+          "175": 925,
+          "176": 930,
+          "177": 935,
+          "178": 940,
+          "179": 945,
+          "180": 950,
+          "181": 955,
+          "182": 960,
+          "183": 965,
+          "184": 970,
+          "185": 975,
+          "186": 980,
+          "187": 985,
+          "188": 990,
+          "189": 995,
+          "190": 1000,
+          "191": 1005,
+          "192": 1010,
+          "193": 1015,
+          "194": 1020,
+          "195": 1025,
+          "196": 1030,
+          "197": 1035,
+          "198": 1040,
+          "199": 1045,
+          "200": 1050
+        }
+      },
+      "groupes": [
+        {
+          "nom": "Ressources de tour",
+          "codes": [
+            "range",
+            "maxSummonedCreaturesBoost",
+            "initiative"
+          ]
+        },
+        {
+          "nom": "Caractéristiques",
+          "codes": [
+            "strength",
+            "intelligence",
+            "chance",
+            "agility",
+            "damagePercent",
+            "wisdom"
+          ]
+        },
+        {
+          "nom": "Points de vie et survie",
+          "codes": [
+            "vitality",
+            "pv_effectifs",
+            "resistances_pct_toutes",
+            "resistances_fixes_toutes"
+          ]
+        },
+        {
+          "nom": "Dommages fixes",
+          "codes": [
+            "allDamageBonus",
+            "neutralDamageBonus",
+            "earthDamageBonus",
+            "fireDamageBonus",
+            "waterDamageBonus",
+            "airDamageBonus",
+            "criticalDamageBonus"
+          ]
+        },
+        {
+          "nom": "Multiplicateurs de dommages",
+          "codes": [
+            "dealtDamageMultiplierSpells",
+            "dealtDamageMultiplierWeapon",
+            "dealtDamageMultiplierDistance",
+            "dealtDamageMultiplierMelee"
+          ]
+        },
+        {
+          "nom": "Résistances %",
+          "codes": [
+            "neutralElementResistPercent",
+            "earthElementResistPercent",
+            "fireElementResistPercent",
+            "waterElementResistPercent",
+            "airElementResistPercent",
+            "receivedDamageMultiplierDistance",
+            "receivedDamageMultiplierMelee"
+          ]
+        },
+        {
+          "nom": "Résistances fixes",
+          "codes": [
+            "neutralElementReduction",
+            "earthElementReduction",
+            "fireElementReduction",
+            "waterElementReduction",
+            "airElementReduction",
+            "criticalDamageReduction",
+            "pushDamageReduction"
+          ]
+        },
+        {
+          "nom": "Mobilité et placement",
+          "codes": [
+            "tackleEvade",
+            "tackleBlock",
+            "pushDamageBonus"
+          ]
+        },
+        {
+          "nom": "Retrait et esquive",
+          "codes": [
+            "apReduction",
+            "mpReduction",
+            "DodgeApLostProbability",
+            "DodgeMpLostProbability"
+          ]
+        },
+        {
+          "nom": "Pièges, renvoi et soin",
+          "codes": [
+            "trapDamageBonus",
+            "trapDamageBonusPercent",
+            "reflectDamage",
+            "healBonus"
+          ]
+        },
+        {
+          "nom": "Utilitaire",
+          "codes": [
+            "magicFind",
+            "weight"
+          ]
+        }
+      ]
+    },
+    "slots_dofus_inutiles": "laisser_libres",
+    "departage": {
+      "_commentaire": "À résultat égal, ordre de préférence entre stuffs. Ne change jamais l'objectif principal.",
+      "ordre": [
+        "coherence_panoplies",
+        "vitalite"
+      ],
+      "coherence_panoplies": "pénalise les bonus de panoplie actifs d'un autre élément que celui joué (caractéristiques + 5 × dommages élémentaires)"
+    },
+    "formule_degats": {
+      "_tirage": "Calcul sans sort coché, depuis le site : pour chaque élément, un sort tiré au hasard par coût en PA (2, 3, 4) parmi tous les sorts de classe optimisables dont les dégâts sont de cet élément (au lieu des sorts de référence fixes). Le tirage change à chaque calcul (graine envoyée par le site, rappelée dans le résultat) ; les alternatives reprennent le même tirage. Sans graine (ligne de commande, tests), les sorts de référence fixes servent. actif : false pour toujours garder les sorts de référence.",
+      "tirage": {
+        "actif": true,
+        "pa": [2, 3, 4],
+        "noms": {"2": "petit", "3": "moyen", "4": "grand"}
+      },
+      "_commentaire": "Sorts de référence réels (petit 2 PA, moyen 3 PA, grand 4 PA) par élément, pour classer les stuffs par dégâts par PA (degats.py). Bases relues dans les données du jeu à chaque import (grade max, moyenne du jet) ; critique = base du sort + Critique du stuff.",
+      "sorts_reference": {
+        "_commentaire": "Sort réel désigné par nom + classe. Choix initial : sort à distance à une seule ligne de dégâts, proche de la médiane des sorts de l'élément pour ce coût en PA. « neutre » reprend les sorts terre (même caractéristique).",
+        "air": [
+          {
+            "nom": "petit",
+            "sort": "Flèche Cinglante",
+            "classe": "Crâ",
+            "poids": 1
+          },
+          {
+            "nom": "moyen",
+            "sort": "Flèche de Recul",
+            "classe": "Crâ",
+            "poids": 1
+          },
+          {
+            "nom": "grand",
+            "sort": "Fracture",
+            "classe": "Iop",
+            "poids": 1
+          }
+        ],
+        "eau": [
+          {
+            "nom": "petit",
+            "sort": "Flèche Évasive",
+            "classe": "Crâ",
+            "poids": 1
+          },
+          {
+            "nom": "moyen",
+            "sort": "Escapade",
+            "classe": "Féca",
+            "poids": 1
+          },
+          {
+            "nom": "grand",
+            "sort": "Clepsydre",
+            "classe": "Xélor",
+            "poids": 1
+          }
+        ],
+        "feu": [
+          {
+            "nom": "petit",
+            "sort": "Perquisition",
+            "classe": "Sram",
+            "poids": 1
+          },
+          {
+            "nom": "moyen",
+            "sort": "Déflagration",
+            "classe": "Huppermage",
+            "poids": 1
+          },
+          {
+            "nom": "grand",
+            "sort": "Feu de Mine",
+            "classe": "Enutrof",
+            "poids": 1
+          }
+        ],
+        "terre": [
+          {
+            "nom": "petit",
+            "sort": "Djebel",
+            "classe": "Bellaphone",
+            "poids": 1
+          },
+          {
+            "nom": "moyen",
+            "sort": "Souterrain",
+            "classe": "Enutrof",
+            "poids": 1
+          },
+          {
+            "nom": "grand",
+            "sort": "Sarcasme",
+            "classe": "Eliotrope",
+            "poids": 1
+          }
+        ],
+        "neutre": "terre"
+      },
+      "critique_du_sort": true,
+      "sorts": [
+        {
+          "nom": "petit",
+          "pa": 2,
+          "base_normale": 19,
+          "base_critique": 23,
+          "poids": 1
+        },
+        {
+          "nom": "moyen",
+          "pa": 3,
+          "base_normale": 28,
+          "base_critique": 34,
+          "poids": 1
+        },
+        {
+          "nom": "grand",
+          "pa": 4,
+          "base_normale": 40,
+          "base_critique": 48,
+          "poids": 1
+        }
+      ],
+      "score": "moyenne pondérée des dégâts par PA des sorts",
+      "type": "sort",
+      "portee": "distance",
+      "arrondi": "inferieur",
+      "reference": {
+        "_commentaire": "Stuff moyen niveau 200, personnage compris (parchemins 100 + ~400 points investis : caractéristique + Puissance ≈ 1500), autour duquel l'optimiseur évalue la valeur de chaque stat. Une passe par niveau de « critiques_essais » (référence relevée au minimum de critique demandé), plus une passe par niveau de « critiques_planchers » supérieur au minimum demandé (référence à ce niveau et critique imposé ≥ ce niveau). Le meilleur stuff selon la formule exacte est gardé : sans minimum, on fait au moins aussi bien qu'avec un minimum égal à un plancher. « critique » ne sert que si « critiques_essais » est absent. « passe_autour_du_meilleur » : une passe de plus, estimée autour du meilleur stuff trouvé. Les passes « plancher » et « autour du meilleur » sont limitées à « duree_max_passe_candidate_s » secondes chacune (meilleure solution trouvée gardée). « finition_critique_exact » : après les passes, recherche de mieux autour du meilleur stuff avec le critique modélisé exactement (produit taux × écart critique/normal), pendant « duree_finition_s » secondes au plus. « duree_max_etapes_facultatives_s » : durée totale maximale des passes candidates et de la finition.",
+        "caracteristique_et_puissance": 1500,
+        "dommages_fixes": 120,
+        "dommages_critiques": 100,
+        "critique": 85,
+        "pct_dommages_sorts": 8,
+        "pct_dommages_portee": 0,
+        "critiques_essais": [
+          55,
+          70
+        ],
+        "critiques_planchers": [
+          75,
+          90
+        ],
+        "passe_autour_du_meilleur": true,
+        "duree_max_passe_candidate_s": 10,
+        "finition_critique_exact": true,
+        "duree_finition_s": 20,
+        "duree_max_etapes_facultatives_s": 40,
+        "duree_max_passe_principale_s": 60,
+        "autonome": {
+          "_commentaire": "Application autonome (téléphone, calcul en WebAssembly ~10 fois plus lent) : ces valeurs remplacent celles ci-dessus pour tenir un calcul en 2 à 3 minutes au plus. Passes principales limitées à « duree_max_passe_principale_s » secondes (meilleure solution trouvée gardée). Alternatives : une seule passe par objet (« critiques_essais_rapide ») limitée à « duree_max_passe_rapide_s » secondes.",
+          "duree_max_passe_candidate_s": 8,
+          "duree_finition_s": 15,
+          "duree_max_etapes_facultatives_s": 30,
+          "critiques_essais_rapide": [70],
+          "duree_max_passe_rapide_s": 4,
+          "duree_max_passe_principale_s": 20
+        }
+      }
+    },
+    "passifs_identiques": "incompatibles",
+    "equivalences": {
+      "damagePercent": {
+        "strength": 1,
+        "intelligence": 1,
+        "chance": 1,
+        "agility": 1
+      }
+    },
+    "objectif": {
+      "_commentaire": "Éléments joués et bonus « gratuits » (maximisés en gardant au moins 100 − tolérance % de l'objectif).",
+      "mode_plusieurs_elements": "equilibre",
+      "tolerance_bonus_pct": 2
+    },
+    "sorts": {
+      "_commentaire": "Sorts de classe : classement des effets (ids d'effets Ankama) et hypothèses de calcul, à vérifier en jeu. effets_complexes : effets (invocations, sorts déclenchés, runes, glyphes…) qui rendent le sort indicatif. poisons_tours_comptes : nombre de tours comptés pour un poison (effet de début ou de fin de tour), quelle que soit sa durée ; une ligne de poison dupliquée dans les données (Vertèbre, Épidémie) ne compte qu'une fois.",
+      "soins_avec_puissance": true,
+      "melee_si_portee_max": 1,
+      "poisons_tours_comptes": 1,
+      "effets": {
+        "degats": [
+          96,
+          97,
+          98,
+          99,
+          100
+        ],
+        "degats_meilleur": [
+          2822
+        ],
+        "degats_pire": [
+          2832
+        ],
+        "degats_fixes": [
+          144,
+          1063,
+          1064,
+          1065,
+          1066
+        ],
+        "vol": [
+          91,
+          92,
+          93,
+          94,
+          95
+        ],
+        "vol_meilleur": [
+          2828
+        ],
+        "vol_pire": [
+          2890
+        ],
+        "vol_fixe": [
+          82
+        ],
+        "soin": [
+          81,
+          108,
+          2998,
+          2999,
+          3000,
+          3001
+        ],
+        "soin_meilleur": [
+          3002
+        ],
+        "soin_fixe": [
+          407
+        ],
+        "soin_pct_pv": [
+          1109
+        ],
+        "bouclier_pct_niveau": [
+          1020
+        ],
+        "bouclier_pct_pv": [
+          1039
+        ],
+        "bouclier_fixe": [
+          1040
+        ]
+      },
+      "effets_complexes": [
+        181,
+        1160,
+        792,
+        2960,
+        2794,
+        2160,
+        2022,
+        1091,
+        3792,
+        3793
+      ],
+      "conditions_cible": {
+        "_commentaire": "Codes du masque de cibles (targetMask) qui sont des conditions, et non des types de cibles : une ligne qui en porte un ne s'applique que si la condition est remplie (lignes exclusives, pas cumulées). Les codes « *… » portent sur le lanceur. Code exact, lettres + nombre ({n} = le nombre, {etat} = nom de l'état) ou lettres + {liste}. Tout autre code de plusieurs caractères est une condition sans texte (« condition X ») ; une lettre seule et F/f + nombre (monstre ciblé) sont des types de cibles.",
+        "R": "si le sort est projeté dans un portail",
+        "r": "si le sort n'est pas projeté dans un portail",
+        "PB": "si la cible a du bouclier",
+        "pb": "si la cible n'a pas de bouclier",
+        "imp": "sur l'ennemi initial, si le sort est lancé sur une autre cible",
+        "E": "si la cible a l'état « {etat} »",
+        "e": "si la cible n'a pas l'état « {etat} »",
+        "V": "si la cible a moins de {n} % de vie",
+        "v": "si la cible a au moins {n} % de vie",
+        "ICH": "si la cible est dans la Bellaura"
+      },
+      "zones": {
+        "_commentaire": "Zones d'effet des sorts (zoneDescr du jeu : forme = lettre, taille = param1, taille_min = param2). Sémantique reprise du client du jeu via DofusDB/SpellZone (github.com/DofusDB/SpellZone) : le second paramètre est une taille minimale seulement pour les formes « avec_taille_min » (pour « l », ligne depuis le lanceur, les deux sont inversés : longueur puis départ) ; « O » = anneau, « I » = hors du cercle, « Q »/« # » = croix sans la case centrale, « W » = carré sans diagonales (case centrale comprise). Un même ennemi est soit sur la case ciblée, soit autour : quand un groupe de lignes a des dégâts sur la case ciblée et d'autres qui l'excluent, seules les premières comptent.",
+        "excluent_la_cible": [
+          "O",
+          "I",
+          "Q",
+          "#",
+          "W",
+          "Z"
+        ],
+        "taille_min_exclut_la_cible": [
+          "C",
+          "X",
+          "+"
+        ],
+        "noms": {
+          "P": "Case ciblée",
+          "C": "Cercle",
+          "O": "Anneau",
+          "I": "Hors du cercle",
+          "Z": "Hors du cercle",
+          "X": "Croix",
+          "Q": "Croix sans la case ciblée",
+          "+": "Croix diagonale",
+          "#": "Croix diagonale sans la case ciblée",
+          "*": "Étoile",
+          "G": "Carré",
+          "W": "Carré sans diagonales",
+          "D": "Damier",
+          "L": "Ligne",
+          "l": "Ligne depuis le lanceur",
+          "/": "Ligne",
+          "T": "Ligne perpendiculaire",
+          "-": "Ligne perpendiculaire",
+          "V": "Cône",
+          "U": "Demi-cercle",
+          "F": "Fourche",
+          "R": "Rectangle",
+          "B": "Boomerang",
+          "A": "Tout le combat",
+          "a": "Tout le combat"
+        },
+        "avec_taille_min": [
+          "#",
+          "+",
+          "C",
+          "Q",
+          "R",
+          "X",
+          "l"
+        ]
+      },
+      "cibles": {
+        "_commentaire": "Types de cibles du masque (targetMask) : majuscule = ennemi, minuscule = allié. Les dégâts comptés (optimiseur et totaux du détail) sont ceux qui touchent la cible standard : un joueur ou un monstre ennemi non invoqué (une des lettres « standard »). Les lignes réservées aux invocations, aux entités portées, aux alliés ou au lanceur sont affichées, non comptées (ex. Concentration : joueurs et monstres 20 à 24, invocations 30 à 34 ; Soupape : même coup sur les ennemis et sur les alliés de la zone).",
+        "standard": [
+          "A",
+          "L",
+          "M",
+          "H",
+          "D",
+          "G"
+        ],
+        "noms": {
+          "A": "ennemis",
+          "a": "alliés",
+          "g": "alliés (sauf le lanceur)",
+          "C": "lanceur",
+          "c": "lanceur",
+          "L": "joueurs ennemis",
+          "l": "joueurs alliés",
+          "M": "monstres ennemis",
+          "m": "monstres alliés",
+          "J": "invocations ennemies",
+          "j": "invocations alliées",
+          "I": "invocations statiques ennemies",
+          "i": "invocations statiques alliées",
+          "S": "invocations ennemies",
+          "s": "invocations alliées",
+          "P": "créatures ennemies particulières",
+          "p": "créatures alliées particulières",
+          "K": "entité portée",
+          "U": "bombes ennemies",
+          "u": "bombes alliées"
+        }
+      },
+      "lignes_non_comptees": {
+        "_commentaire": "Lignes de dégâts affichées mais non comptées pour la cible (optimiseur et totaux du détail) : copies d'infobulle (indicateur « client seulement » du jeu : dégâts appliqués plus tard par un état ou un sous-sort, ex. Péril, Orpaillage ; ignorées seulement si le sort a de vraies lignes de dégâts : sinon elles portent ses dégâts, ex. Harmattan, et s'il y a des poisons parmi elles, seuls les poisons comptent, ex. Aiguille), lignes identiques en double (deux façons d'atteindre la même cible, ex. Propulsion), zones concentriques de même forme (la cible est dans la plus petite, ex. Pyrolyse).",
+        "copies_infobulle": true,
+        "doublons_identiques": true,
+        "zones_concentriques": true
+      },
+      "sorts_non_optimisables": [
+        {
+          "classe": "Ecaflip",
+          "nom": "Bluff",
+          "raison": "élément et dégâts selon les Cartes de la Main"
+        },
+        {
+          "classe": "Huppermage",
+          "nom": "Runification",
+          "raison": "élément selon la rune déclenchée"
+        },
+        {
+          "classe": "Huppermage",
+          "nom": "Manifestation",
+          "raison": "élément selon la rune déclenchée"
+        },
+        {
+          "classe": "Huppermage",
+          "nom": "Surcharge Runique",
+          "raison": "dégâts selon le nombre et l'élément des runes déclenchées"
+        },
+        {
+          "classe": "Eniripsa",
+          "nom": "Mot Alchimique",
+          "raison": "dégâts de la Fiole invoquée, selon son contenu"
+        }
+      ]
+    }
+  },
+  "priorite_pa_pm": {
+    "_commentaire": "Dans les emplacements Dofus/trophées/prysmaradites, un autre objet donnant +PA (ou +PM) n'est utilisé que si le Dofus prioritaire est déjà équipé, quand il est équipable.",
+    "emplacements": [
+      "dofus",
+      "trophee",
+      "prysmaradite"
+    ],
+    "actionPoints": {
+      "item_id": 7754,
+      "nom": "Dofus Ocre"
+    },
+    "movementPoints": {
+      "item_id": 6980,
+      "nom": "Dofus Vulbis"
+    }
+  },
+  "exo": {
+    "max_exo_pa": 1,
+    "max_exo_pm": 1,
+    "objets_distincts": true,
+    "exo_po": true,
+    "max_exo_po": 1,
+    "_max_exo_po": "Nombre max d'exo PO dans le stuff (à confirmer en jeu)."
+  },
+  "transcendance": {
+    "runes": [
+      {
+        "code": "pata_cri",
+        "item_id": 20641,
+        "nom": "Rune Pata Cri",
+        "stat_max_objet": {
+          "criticalHit": 2
+        },
+        "abrege": "PC"
+      },
+      {
+        "code": "ta_do_per_so",
+        "item_id": 20613,
+        "nom": "Rune Ta Do Per So",
+        "stat_max_objet": {},
+        "abrege": "TD"
+      },
+      {
+        "code": "pata_do_cri",
+        "item_id": 20586,
+        "nom": "Rune Pata Do Cri",
+        "stat_max_objet": {
+          "criticalDamageBonus": 4
+        },
+        "abrege": "PDC",
+        "_commentaire": "Incompatible si l'objet a déjà 5 Dommages Critiques ou plus"
+      }
+    ],
+    "une_rune_par_objet": true,
+    "incompatible_avec_exo": true,
+    "priorite": "Ta Do Per So quand la Pata Cri n'apporte rien d'utile (choix fait par le site)"
+  },
+  "dracorunes": {
+    "runes": [
+      {
+        "code": "ocre",
+        "item_id": 31569,
+        "nom": "Dracorune Ocre",
+        "mode": "element",
+        "element": "terre"
+      },
+      {
+        "code": "turquoise",
+        "item_id": 31566,
+        "nom": "Dracorune Turquoise",
+        "mode": "element",
+        "element": "eau"
+      },
+      {
+        "code": "pourpre",
+        "item_id": 31565,
+        "nom": "Dracorune Pourpre",
+        "mode": "element",
+        "element": "feu"
+      },
+      {
+        "code": "emeraude",
+        "item_id": 31564,
+        "nom": "Dracorune Émeraude",
+        "mode": "element",
+        "element": "air"
+      },
+      {
+        "code": "ebene",
+        "item_id": 31573,
+        "nom": "Dracorune Ébène",
+        "mode": "puissance",
+        "element": null
+      },
+      {
+        "code": "ivoire",
+        "item_id": 31571,
+        "nom": "Dracorune Ivoire",
+        "mode": "resistance",
+        "element": null
+      }
+    ],
+    "panoplies_exclues": [
+      "Volkorne",
+      "Nocturlabe",
+      "Boréale"
+    ],
+    "categories_eligibles": [
+      "coiffe",
+      "cape",
+      "amulette",
+      "anneau",
+      "ceinture",
+      "bottes",
+      "bouclier",
+      "arme"
+    ],
+    "caracteristique_par_element": {
+      "terre": "strength",
+      "eau": "chance",
+      "feu": "intelligence",
+      "air": "agility"
+    },
+    "dommages_par_element": {
+      "terre": "earthDamageBonus",
+      "eau": "waterDamageBonus",
+      "feu": "fireDamageBonus",
+      "air": "airDamageBonus",
+      "neutre": "neutralDamageBonus"
+    },
+    "resistances_pct_par_element": {
+      "terre": "earthElementResistPercent",
+      "eau": "waterElementResistPercent",
+      "feu": "fireElementResistPercent",
+      "air": "airElementResistPercent",
+      "neutre": "neutralElementResistPercent"
+    },
+    "resistances_fixes_par_element": {
+      "terre": "earthElementReduction",
+      "eau": "waterElementReduction",
+      "feu": "fireElementReduction",
+      "air": "airElementReduction",
+      "neutre": "neutralElementReduction"
+    },
+    "puissance": "damagePercent",
+    "dommages_generiques": "allDamageBonus",
+    "dommages_neutres_sont_elementaires": true,
+    "lignes_negatives_couleur": "conservees",
+    "arrondi_ebene": "inferieur",
+    "cumul_exo": true,
+    "cumul_transcendance": true,
+    "max_par_stuff": null,
+    "_max_par_stuff": "Nombre maximum de Dracorunes sur un stuff (null = sans limite). Le site peut le changer à chaque calcul."
+  }
+}
