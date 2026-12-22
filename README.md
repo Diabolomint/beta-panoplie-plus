@@ -5,7 +5,7 @@ Le site Panoplie+ sans serveur : <https://diabolomint.github.io/beta-panoplie-pl
 Tout tourne dans le navigateur : le calcul (Python et le solveur HiGHS, avec Pyodide) et la base de données (PostgreSQL, avec PGlite). Rien de ce qui est saisi n'est envoyé.
 
 - **Navigateur :** Chrome ou Edge 137, Firefox 153, Safari 27, ou plus récents.
-- **Première visite :** environ 60 Mo à charger, gardés ensuite dans le navigateur.
+- **Première visite :** environ 40 Mo à télécharger, gardés ensuite dans le navigateur.
 - **Réglages et stuffs sauvegardés :** gardés dans le navigateur de chacun, perdus si on efface les données du site.
 
 Application non officielle, sans lien avec Ankama. DOFUS est une marque d'Ankama.
