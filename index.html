@@ -69,7 +69,9 @@
   /* ── vue optimiser : 3 colonnes, tout tient dans l'écran ── */
   #optimiser { grid-template-columns: 290px 400px minmax(430px, 1fr) 380px; }
   @media (max-width: 1600px) { #optimiser { grid-template-columns: 270px 350px minmax(420px, 1fr) 340px; } }
-  .col { overflow: auto; padding: 14px; border-right: 1px solid var(--bord); min-height: 0; }
+  /* fond opaque obligatoire sur les panneaux qui défilent (.col, .vue.pleine) : sans lui, Chrome sous Windows ne leur donne
+     pas de couche à eux et redessine la page par morceaux à chaque cran de molette, d'où des restes de l'ancien affichage (#41) */
+  .col { overflow: auto; padding: 14px; border-right: 1px solid var(--bord); min-height: 0; background: var(--fond); }
   .col:last-child { border-right: 0; }
   h2 { font-size: 12px; margin: 0 0 10px; color: var(--accent); text-transform: uppercase; letter-spacing: .9px; }
   label { display: block; font-size: 12px; color: var(--doux); margin: 9px 0 3px; }
@@ -263,7 +265,7 @@
   .demande-sv { width: 100%; font-size: 12px; color: var(--doux); }
   #enregistrerStuff { margin-top: 6px; } #enregistrerStuff[hidden] { display: none; }
   /* ── autres vues ── */
-  .vue.pleine { display: none; padding: 18px; overflow: auto; }
+  .vue.pleine { display: none; padding: 18px; overflow: auto; background: var(--fond); }
   .vue.pleine.actif { display: block; }
   .carte { background: var(--panneau); border: 1px solid var(--bord); border-radius: 10px; padding: 16px; max-width: 1200px; margin: 0 auto; }
   textarea { font: 12.5px ui-monospace, monospace; height: calc(100vh - 250px); }
