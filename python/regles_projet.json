@@ -793,6 +793,20 @@
       "mode_plusieurs_elements": "equilibre",
       "tolerance_bonus_pct": 2
     },
+    "armes": {
+      "_commentaire": "Calcul des coups d'arme (choix « Arme » du site). conversion_neutre : les lignes Neutre de l'arme (dégâts et vol de vie) sont converties dans l'élément joué, à 100 % depuis la 3.7 (potions et gravures de forgemagie) ; false = l'arme garde ses éléments d'origine. critique_exige_bonus : une arme dont le bonus de dommages en coup critique est à 0 ne fait jamais de coup critique ; une arme à 0 % de critique avec un bonus en fait grâce au critique du stuff. armes_classees : nombre d'armes, triées sur la force de leur coup, dont on estime le meilleur stuff ; armes_essayees : nombre des mieux classées pour lesquelles un stuff est vraiment calculé (armes_essayees_rapide : pour chaque alternative) ; duree_max_essai_s : durée maximale d'une passe pendant ces essais. « autonome » : valeurs de l'application autonome (téléphone).",
+      "conversion_neutre": true,
+      "critique_exige_bonus": true,
+      "armes_classees": 60,
+      "armes_essayees": 6,
+      "armes_essayees_rapide": 3,
+      "duree_max_essai_s": 8,
+      "autonome": {
+        "armes_classees": 20,
+        "armes_essayees": 3,
+        "armes_essayees_rapide": 1
+      }
+    },
     "sorts": {
       "_commentaire": "Sorts de classe : classement des effets (ids d'effets Ankama) et hypothèses de calcul, à vérifier en jeu. effets_complexes : effets (invocations, sorts déclenchés, runes, glyphes…) qui rendent le sort indicatif. poisons_tours_comptes : nombre de tours comptés pour un poison (effet de début ou de fin de tour), quelle que soit sa durée ; une ligne de poison dupliquée dans les données (Vertèbre, Épidémie) ne compte qu'une fois.",
       "soins_avec_puissance": true,
@@ -1032,37 +1046,65 @@
     "_max_exo_po": "Nombre max d'exo PO dans le stuff (à confirmer en jeu)."
   },
   "transcendance": {
+    "type_item": 211,
+    "_type_item": "Type d'objet « Rune de transcendance » : toutes les runes de ce type sont lues dans les données du jeu.",
+    "effet_densite": 2826,
+    "_effet_densite": "Effet du jeu qui porte la densité de la rune (40, 60 ou 80).",
+    "densite_max_effet": 101,
+    "_densite_max_effet": "Une rune se pose si : densité de l'effet déjà sur l'objet + densité de la rune ≤ 101 (aide du jeu ; limites validées par le porteur du projet).",
+    "densites_unitaires": {
+      "strength": 1,
+      "intelligence": 1,
+      "chance": 1,
+      "agility": 1,
+      "vitality": 0.2,
+      "damagePercent": 2,
+      "criticalHit": 10,
+      "earthDamageBonus": 5,
+      "fireDamageBonus": 5,
+      "waterDamageBonus": 5,
+      "airDamageBonus": 5,
+      "neutralDamageBonus": 5,
+      "criticalDamageBonus": 5,
+      "pushDamageBonus": 5,
+      "dealtDamageMultiplierSpells": 15,
+      "_dealtDamageMultiplierSpells": "Absente de l'aide du jeu : même densité que les autres % Dommages (validé par le porteur du projet).",
+      "dealtDamageMultiplierWeapon": 15,
+      "dealtDamageMultiplierMelee": 15,
+      "dealtDamageMultiplierDistance": 15,
+      "healBonus": 10,
+      "neutralElementResistPercent": 6,
+      "earthElementResistPercent": 6,
+      "fireElementResistPercent": 6,
+      "waterElementResistPercent": 6,
+      "airElementResistPercent": 6,
+      "receivedDamageMultiplierMelee": 10,
+      "receivedDamageMultiplierDistance": 10,
+      "criticalDamageReduction": 2,
+      "pushDamageReduction": 2,
+      "DodgeApLostProbability": 7,
+      "DodgeMpLostProbability": 7,
+      "apReduction": 7,
+      "mpReduction": 7,
+      "tackleBlock": 4,
+      "tackleEvade": 4,
+      "initiative": 0.1,
+      "weight": 0.25
+    },
     "runes": [
-      {
-        "code": "pata_cri",
-        "item_id": 20641,
-        "nom": "Rune Pata Cri",
-        "stat_max_objet": {
-          "criticalHit": 2
-        },
-        "abrege": "PC"
-      },
       {
         "code": "ta_do_per_so",
         "item_id": 20613,
         "nom": "Rune Ta Do Per So",
-        "stat_max_objet": {},
         "abrege": "TD"
-      },
-      {
-        "code": "pata_do_cri",
-        "item_id": 20586,
-        "nom": "Rune Pata Do Cri",
-        "stat_max_objet": {
-          "criticalDamageBonus": 4
-        },
-        "abrege": "PDC",
-        "_commentaire": "Incompatible si l'objet a déjà 5 Dommages Critiques ou plus"
       }
     ],
+    "_runes": "Compléments facultatifs par rune : code, badge du site (abrege), limite propre (stat_max_objet, qui remplace celle des densités).",
+    "runes_ignorees": [],
+    "_runes_ignorees": "Codes des runes à ne pas utiliser (ex. \"rata_pod\").",
     "une_rune_par_objet": true,
     "incompatible_avec_exo": true,
-    "priorite": "Ta Do Per So quand la Pata Cri n'apporte rien d'utile (choix fait par le site)"
+    "priorite": "La meilleure rune permise sur chaque objet, selon la demande (choix fait par le site)"
   },
   "dracorunes": {
     "runes": [
