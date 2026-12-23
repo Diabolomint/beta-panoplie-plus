@@ -33,6 +33,18 @@ def adapter_page(page):
     return page
 
 
+def installer_solveur(pyodide):
+    """Remplace le highspy de Pyodide par celui de outils/highspy : même code, compilé pour la vitesse (~3 fois plus rapide)."""
+    roue = next((ICI / "highspy").glob("highspy-*.whl"))
+    verrou = json.loads((pyodide / "pyodide-lock.json").read_text())
+    p = verrou["packages"]["highspy"]
+    if p["file_name"] != roue.name:                    # autre version de Pyodide ou de highspy : la roue est à recompiler
+        raise SystemExit(f"Pyodide attend {p['file_name']} : recompiler avec outils/highspy/compiler.sh")
+    shutil.copy(roue, pyodide / roue.name)
+    p["sha256"] = hashlib.sha256(roue.read_bytes()).hexdigest()
+    (pyodide / "pyodide-lock.json").write_text(json.dumps(verrou))
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for o in ("source", "pyodide", "pglite", "base", "images"):
@@ -42,6 +54,7 @@ def main():
     src, out = Path(a.source).resolve(), Path(a.sortie).resolve()
     subprocess.run([sys.executable, str(src / "mobile" / "construire_web.py"), "--pyodide", a.pyodide, "--pglite", a.pglite,
                     "--base", a.base, "--images", a.images, "--sortie", str(out)], check=True)
+    installer_solveur(out / "pyodide")
     # page, icônes et description d'installation
     (out / "index.html").write_text(adapter_page((out / "index.html").read_text(encoding="utf-8")), encoding="utf-8")
     (out / "static").mkdir()

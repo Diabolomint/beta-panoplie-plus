@@ -17,6 +17,7 @@ Application non officielle, sans lien avec Ankama. DOFUS est une marque d'Ankama
 | branche `gh-pages` | le site publié, généré : ne pas le modifier à la main |
 | `pages/` | ce qui est propre à cette version : démarrage dans le navigateur, cache |
 | `outils/` | l'assemblage du site à partir du dépôt de Panoplie+ |
+| `outils/highspy/` | le solveur HiGHS (licence MIT) recompilé pour la vitesse, environ 3 fois plus rapide que celui de Pyodide, et le script pour le refaire |
 
 ## Publier une nouvelle version
 
