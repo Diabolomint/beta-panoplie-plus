@@ -64,6 +64,8 @@
     const u = new URL(url, location.href);
     if (!u.pathname.startsWith("/api/")) return vraiFetch(url, opts);
     const methode = (opts.method || "GET").toUpperCase();
+    // réponses écrites d'avance (outils/construire.py) : la page est utilisable pendant que Python démarre
+    if (methode === "GET" && /^\/api\/(meta|stats|minimums|classes)$/.test(u.pathname)) return vraiFetch(u.pathname.slice(1) + ".json");
     let m = u.pathname.match(/^\/api\/taches\/([^/]+)$/);
     if (m && methode === "GET" && taches.has(m[1])) {     // état poussé par le worker
       const t = { ...taches.get(m[1]) }, vu = +(u.searchParams.get("vu") ?? -1);
