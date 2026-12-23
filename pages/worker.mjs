@@ -3,7 +3,6 @@
 // l'application et l'optimiseur (compilés, dossier python/). Les requêtes /api/... de la page arrivent ici par messages (autonome.js) et
 // sont passées à l'application FastAPI comme le ferait un serveur web (ASGI), sans réseau.
 import { loadPyodide } from "./pyodide/pyodide.mjs";
-import { PGlite } from "./pglite/index.js";
 
 const annoncer = m => postMessage({ chargement: m });
 const t0 = performance.now(), duree = () => ((performance.now() - t0) / 1000).toFixed(1);
@@ -40,20 +39,24 @@ async function demarrer() {
     throw new Error("ton navigateur est trop ancien. Il faut Chrome ou Edge 137, Firefox 153 ou Safari 27, au minimum");
   await telecharger();
   annoncer("Démarrage de Panoplie+…");
-  // base.pglite : sauvegarde PGlite compressée (gzip), type précisé pour que PGlite la décompresse
-  const ouvrirBase = async () => {
-    const donnees = await (await fetch("base.pglite")).arrayBuffer();
-    return PGlite.create({ loadDataDir: new Blob([donnees], { type: "application/x-gzip" }) });
-  };
+  // requête SQL depuis Python (self.requete) : paramètres $1, $2… ; lignes renvoyées en JSON
+  // la base s'ouvre dans son propre worker, en même temps que Python (base.mjs)
+  const ouvrirBase = () => new Promise((ok, ko) => {
+    const w = new Worker("base.mjs", { type: "module" }), attentes = new Map();
+    let n = 0;
+    w.onerror = e => ko(new Error("base de données : " + (e.message || "worker indisponible")));
+    w.onmessage = ({ data: m }) => {
+      if (m.prete) ok((sql, params) => new Promise((o, k) => { attentes.set(++n, [o, k]); w.postMessage({ id: n, sql, params }); }));
+      else if (m.id) { const [o, k] = attentes.get(m.id); attentes.delete(m.id); m.erreur ? k(new Error(m.erreur)) : o(m.lignes); }
+      else ko(new Error(m.erreur));
+    };
+  });
   const ouvrirPython = async () => {
     const p = await loadPyodide({ indexURL: "./pyodide/" });
-    await p.loadPackage(["numpy", "scipy", "highspy", "fastapi", "pydantic", "starlette", "anyio"]);
+    await p.loadPackage(["numpy", "highspy", "fastapi", "pydantic", "starlette", "anyio"]);
     return p;
   };
-  let db;
-  [db, py] = await Promise.all([ouvrirBase(), ouvrirPython()]);
-  // requête SQL depuis Python : paramètres %s → $1, $2… ; lignes renvoyées en JSON (null → None, objets → dict)
-  self.requete = (sql, params) => db.query(sql, params, { rowMode: "object" }).then(r => JSON.stringify(r.rows));
+  [self.requete, py] = await Promise.all([ouvrirBase(), ouvrirPython()]);
   self.relayer = (tid, etat) => postMessage({ tache: JSON.parse(etat) });
   self.arretDemande = () => (sab ? Atomics.load(new Int32Array(sab), 0) === 1 : false);
   const fichiers = await (await fetch("python/fichiers.json")).json();

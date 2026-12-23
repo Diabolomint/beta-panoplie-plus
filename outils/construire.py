@@ -1,12 +1,13 @@
 """Assemble le site de Panoplie+ pour GitHub Pages : page, calcul (compilé), base et icônes, sans serveur.
 
-Usage : python outils/construire.py --source DÉPÔT --pyodide DOSSIER --pglite DOSSIER --base base.tar.gz --images DOSSIER
+Usage : python outils/construire.py --source DÉPÔT --pyodide DOSSIER --pglite DOSSIER --base base.tar.gz --images DOSSIER --dsn ADRESSE
         [--sortie site]
+  --dsn     : base PostgreSQL de l'import, celle dont vient --base (réponses écrites d'avance dans api/)
   --source  : clone du dépôt panoplie-plus (jamais modifié)
   les autres options sont celles de son mobile/construire_web.py, qui prépare le même contenu pour l'application
 Rien d'autre que le contenu du site n'est copié : le code Python est publié compilé, jamais en texte.
 """
-import argparse, hashlib, json, re, shutil, subprocess, sys
+import argparse, hashlib, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
@@ -33,6 +34,27 @@ def adapter_page(page):
     return page
 
 
+# réponses de l'API demandées dès l'ouverture de la page : écrites d'avance, la page s'en sert sans attendre Python
+DIRECTES = ["meta", "stats", "minimums", "classes"]
+
+
+def ecrire_reponses(src, dsn, out):
+    """api/<nom>.json : les réponses de app.py, calculées ici avec la base dont vient --base."""
+    code = ("import json, sys, app\nfrom fastapi.encoders import jsonable_encoder\n"
+            "print(json.dumps({n: jsonable_encoder(getattr(app, n)()) for n in sys.argv[1:]}, ensure_ascii=False))")
+    r = subprocess.run([sys.executable, "-B", "-c", code, *DIRECTES], cwd=src, check=True, capture_output=True, text=True,
+                       env={**os.environ, "DATABASE_URL": dsn, "PARALLELE": "1"})
+    (out / "api").mkdir()
+    for nom, rep in json.loads(r.stdout).items():
+        (out / "api" / f"{nom}.json").write_text(json.dumps(rep, ensure_ascii=False), encoding="utf-8")
+
+
+def sans_paquet(out, nom):
+    """Retire un paquet de Pyodide dont le calcul n'a pas besoin ici (scipy : 14 Mo, remplacé par highspy)."""
+    lock = json.loads((out / "pyodide" / "pyodide-lock.json").read_text())
+    (out / "pyodide" / lock["packages"][nom]["file_name"]).unlink()
+
+
 def installer_solveur(pyodide):
     """Remplace le highspy de Pyodide par celui de outils/highspy : même code, compilé pour la vitesse (~3 fois plus rapide)."""
     roue = next((ICI / "highspy").glob("highspy-*.whl"))
@@ -49,12 +71,14 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for o in ("source", "pyodide", "pglite", "base", "images"):
         a.add_argument(f"--{o}", required=True)
+    a.add_argument("--dsn", required=True)
     a.add_argument("--sortie", default=str(ICI.parent / "site"))
     a = a.parse_args()
     src, out = Path(a.source).resolve(), Path(a.sortie).resolve()
     subprocess.run([sys.executable, str(src / "mobile" / "construire_web.py"), "--pyodide", a.pyodide, "--pglite", a.pglite,
                     "--base", a.base, "--images", a.images, "--sortie", str(out)], check=True)
     installer_solveur(out / "pyodide")
+    subprocess.run(["node", str(ICI / "alleger_base.mjs"), a.pglite, a.base, str(out / "base.pglite")], check=True)
     # page, icônes et description d'installation
     (out / "index.html").write_text(adapter_page((out / "index.html").read_text(encoding="utf-8")), encoding="utf-8")
     (out / "static").mkdir()
@@ -63,6 +87,8 @@ def main():
     m = json.loads((src / "static" / "manifest.webmanifest").read_text(encoding="utf-8"))
     m.update(start_url="../", scope="../", icons=[{**i, "src": Path(i["src"]).name} for i in m["icons"]])
     (out / "static" / "manifest.webmanifest").write_text(json.dumps(m, ensure_ascii=False, indent=2), encoding="utf-8")
+    ecrire_reponses(src, a.dsn, out)
+    sans_paquet(out, "scipy")
     # code Python : compilé, les sources retirées
     modules = sorted((out / "python").glob("*.py")) + [out / "autonome.py"]
     subprocess.run(["node", str(ICI / "compiler.mjs"), a.pyodide, str(out / "python"), *map(str, modules)], check=True)
@@ -76,7 +102,7 @@ def main():
         shutil.rmtree(out / "pglite" / d, ignore_errors=True)
     for f in out.rglob("*.d.cts"):
         f.unlink()
-    for f in ("autonome.js", "worker.mjs"):
+    for f in ("autonome.js", "worker.mjs", "base.mjs"):
         shutil.copy(PAGES / f, out / f)
     # fichiers téléchargés d'avance, avec leur taille (avancement du chargement)
     lourds = [f for f in sorted(out.rglob("*")) if f.stat().st_size > 50_000 and
