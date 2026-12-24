@@ -443,6 +443,10 @@
     </details>
     <div class="l2" style="margin-top:8px;align-items:center"><label style="margin:0">Dracorunes max sur le stuff</label>
       <input id="dracoMax" type="number" min="0" max="9" placeholder="∞" title="Vide = sans limite, 0 = aucune Dracorune"></div>
+    <div class="cases-cat">
+      <label title="Décoché : le calcul n'ajoute pas d'exo PA, PM ou PO. Ceux que tu imposes sur un objet restent."><input type="checkbox" id="avecExos" checked> Exos</label>
+      <label title="Décoché : le calcul n'ajoute pas de rune de transcendance. Celles que tu imposes sur un objet restent."><input type="checkbox" id="avecRunes" checked> Runes de transcendance</label>
+    </div>
     <div id="categoriesActivables" class="cases-cat" title="Exclus par défaut : coche pour les autoriser dans le stuff"></div>
     <div class="barre-bas">
       <button class="principal" id="calculer">Calculer le stuff</button>
@@ -984,7 +988,7 @@ $("#calculer").onclick = async () => {
                    // sans sort coché : sorts tirés au hasard (un par coût 2, 3, 4 PA et par élément), nouveau tirage à chaque calcul
                    tirage: coches.length || ATTAQUE === "arme" ? null : 1 + Math.floor(Math.random() * 2e9),
                    attaque: ATTAQUE, placement: PLACEMENT,
-                   dracorunes_max: $("#dracoMax").value === "" ? null : +$("#dracoMax").value, exclus: [...objetsExclus.keys()],
+                   dracorunes_max: $("#dracoMax").value === "" ? null : +$("#dracoMax").value, avec_exos: $("#avecExos").checked, avec_runes: $("#avecRunes").checked, exclus: [...objetsExclus.keys()],
                    niveau_min_objets: $("#nivMinObjets").value === "" ? null : Math.max(0, +$("#nivMinObjets").value)};
   ecrireMemo("draco_max", $("#dracoMax").value);
   await executerCalcul(demande);
@@ -1381,6 +1385,7 @@ function afficherKpis(r, Z = ZONE_CALCUL) {
   k.push(["PA", r.pa, 0, "c:actionPoints"], ["PM", r.pm, 0, "c:movementPoints"], ["Critique", r.crit + " %", 0, "c:criticalHit"]);
   if (r.survie) k.push([`PV (${fmt(r.survie.pv_base)} base + ${fmt(t.vitality || 0)} Vita)`, fmt(r.survie.pv), 0, "c:vitality"]);
   else k.push(["Vitalité", fmt(t.vitality || 0), 0, "c:vitality"]);
+  if (!("magicFind" in (r.bonus || {}))) k.push([nom("magicFind"), fmt(t.magicFind || 0)]);   // toujours affichée (déjà là si c'est un bonus demandé)
   const nDr = r.items.filter(i => i.dracorune).length, maxDr = r.parametres?.dracorunes_max;
   k.push(["Dracorunes", maxDr != null ? `${nDr} / ${maxDr}` : nDr]);
   if (r.survie) k.push(["PV effectifs", fmt(r.survie.pv_effectifs)]);
@@ -1846,6 +1851,7 @@ function texteDemande(d) {
           d.attaque === "arme" ? "coups d'arme" : d.attaque === "mixte" ? "sorts et arme" : "", d.placement ? NOM_PLACEMENT[d.placement] : "", ...m, ...x,
           // (sauvegardes d'avant la 3.5.0 : pas de filtre, rien à afficher)
           !("niveau_min_objets" in d) ? "" : d.niveau_min_objets === 0 ? "objets de tous niveaux" : `objets niv. ≥ ${d.niveau_min_objets ?? Math.max(0, d.niveau - 10)}`,
+          d.avec_exos === false ? "sans exo" : "", d.avec_runes === false ? "sans rune de transcendance" : "",
           d.bonus?.length ? "puis " + d.bonus.map(nom).join(", ") : "",
           d.items_imposes?.length ? `${d.items_imposes.length} objet(s) imposé(s)` : "",
           d.exclus?.length ? `${d.exclus.length} objet(s) exclu(s)` : ""].filter(Boolean).join(" · ");
@@ -2012,6 +2018,10 @@ $("#lancerImport").onclick = async () => {
 
 init(); chargerMinimums(); majIE();
 $("#dracoMax").value = lireMemo("draco_max", "");
+for (const [id, cle] of [["#avecExos", "avec_exos"], ["#avecRunes", "avec_runes"]]) {      // cochées par défaut
+  $(id).checked = lireMemo(cle, true);
+  $(id).onchange = () => ecrireMemo(cle, $(id).checked);
+}
 afficherSorts();
 
 </script>
