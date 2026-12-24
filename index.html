@@ -24,6 +24,7 @@
     --entete: 50px; --case: clamp(52px, 7.2vh, 72px);
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }        /* l'emporte sur les règles « display » des blocs masqués (#61) */
   /* ── finitions : thème sombre des contrôles natifs, barres de défilement et focus aux couleurs du site ── */
   :root { color-scheme: dark; }
   * { scrollbar-width: thin; scrollbar-color: #3b4250 transparent; }
@@ -69,6 +70,7 @@
   /* ── vue optimiser : 3 colonnes, tout tient dans l'écran ── */
   #optimiser { grid-template-columns: 290px 400px minmax(430px, 1fr) 380px; }
   @media (max-width: 1600px) { #optimiser { grid-template-columns: 270px 350px minmax(420px, 1fr) 340px; } }
+  @media (max-width: 1379px) { #optimiser { grid-template-columns: 270px 300px minmax(340px, 1fr) 340px; } }   /* jusqu'à 1 251 px (#45) */
   /* fond opaque obligatoire sur les panneaux qui défilent (.col, .vue.pleine) : sans lui, Chrome sous Windows ne leur donne
      pas de couche à eux et redessine la page par morceaux à chaque cran de molette, d'où des restes de l'ancien affichage (#41) */
   .col { overflow: auto; padding: 14px; border-right: 1px solid var(--bord); min-height: 0; background: var(--fond); }
@@ -78,6 +80,7 @@
   input, select, textarea { width: 100%; background: var(--panneau2); color: var(--texte); border: 1px solid var(--bord); border-radius: 6px; padding: 6px 8px; font: inherit; }
   .l3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .l3 label { margin-top: 0; }
   .l2 { display: grid; grid-template-columns: 1fr 90px; gap: 6px; }
+  .l4 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr) minmax(0, .9fr) minmax(0, 1.1fr); gap: 6px; align-items: end; margin-top: 6px; } .l4 label { margin-top: 0; }   /* jamais plus large que le panneau (#62) */
   details.groupe { margin-top: 6px; border-top: 1px solid var(--bord); padding-top: 6px; }
   details summary { cursor: pointer; color: var(--doux); font-size: 12px; }
   .mins { display: grid; grid-template-columns: 1fr 70px; gap: 3px 6px; align-items: center; margin-top: 6px; }
@@ -108,7 +111,6 @@
   /* boutons « Vider » : imposés, exclus, ou les deux depuis le titre du menu (visible même menu fermé) */
   .vider { background: none; border: 1px dashed var(--bord); border-radius: 10px; color: var(--doux); font: inherit; font-size: 11px; padding: 0 8px; margin-left: 8px; cursor: pointer; text-transform: none; letter-spacing: 0; font-weight: 400; }
   .vider:hover { color: var(--rouge); border-color: var(--rouge); }
-  .vider[hidden] { display: none; }
   .sel { position: relative; }
   .sel .choixObjets { position: absolute; left: 0; right: 0; top: 100%; z-index: 30; margin: 2px 0 0; background: var(--panneau); box-shadow: 0 8px 24px #0008; }
   .sel .choixObjets .tag-sel { margin-left: auto; font-size: 11px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--bord); color: var(--doux); white-space: nowrap; }
@@ -130,9 +132,9 @@
   .tableau { overflow-x: auto; margin: 0 -2px; }
   .tableau td, .tableau th { padding: 5px 4px; } .tableau td.n { white-space: nowrap; }
   .tableau th { font-size: 10px; letter-spacing: .2px; }
+  @media (min-width: 1251px) and (max-width: 1600px) { .tableau { margin: 0 -8px; } .tableau td, .tableau th { padding: 5px 3px; } .tableau td.n { font-size: 12px; } }   /* colonne de 340 px : « / PA » reste visible (#45) */
   .l3 label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #progression { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
-  #progression[hidden] { display: none; }        /* hors calcul : barre et bouton « Arrêter » masqués */
   .barre { flex: 1; height: 6px; background: var(--panneau2); border-radius: 3px; overflow: hidden; }
   .barre i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s; }
   /* carte « Caractéristiques » : répartition conseillée des points, affichée après un calcul */
@@ -150,6 +152,7 @@
   .carte-perso .parch .court { display: none; }
   .carte-perso { container-type: inline-size; }
   @container (max-width: 640px) { .carte-perso .parch .long { display: none; } .carte-perso .parch .court { display: inline; } }
+  @container (max-width: 380px) { .carte-perso .carac { grid-template-columns: repeat(3, 1fr); } }   /* « Intelligence » tient dans sa case */
   .alt { border-top: 1px solid var(--bord); padding: 7px 0; font-size: 12.5px; }
   .alt img { width: 26px; height: 26px; vertical-align: middle; border-radius: 4px; margin-right: 4px; }
   .alt .rempl { color: var(--doux); margin-top: 3px; }
@@ -162,10 +165,11 @@
   .kpi { background: var(--panneau); border: 1px solid var(--bord); border-radius: 9px; padding: 7px 12px; min-width: 92px; text-align: center; }
   .kpi .v { font-size: 19px; font-weight: 700; } .kpi .l { font-size: 11px; color: var(--doux); }
   .kpi.fort { border-color: var(--accent); } .kpi.fort .v { color: var(--accent); }
-  .pantin { display: grid; grid-template-columns: var(--case) clamp(170px, 26vh, 260px) var(--case); grid-template-rows: repeat(4, var(--case)); gap: 14px 22px; position: relative; margin-top: 6px; }
+  .pantin { display: grid; grid-template-columns: var(--case) minmax(0, clamp(170px, 26vh, 260px)) var(--case); grid-template-rows: repeat(4, var(--case)); gap: 14px 22px; position: relative; margin-top: 6px; }
   .silhouette { grid-column: 2; grid-row: 1 / span 4; display: flex; align-items: center; justify-content: center; }
-  .silhouette svg { height: 100%; max-height: 40vh; opacity: .9; }
+  .silhouette svg { height: 100%; max-width: 100%; max-height: 40vh; opacity: .9; }
   .rangee { display: flex; gap: 14px; justify-content: center; }
+  .rangee-dofus { width: 100%; gap: min(14px, 2%); } .rangee-dofus .case { flex: 0 1 var(--case); min-width: 0; height: auto; aspect-ratio: 1; }   /* six cases : plus petites dans une colonne étroite (#66) */
   .case { width: var(--case); height: var(--case); border-radius: 10px; background: var(--panneau); border: 1px solid var(--bord); position: relative; display: flex; align-items: center; justify-content: center; cursor: default; }
   .case.pleine { background: radial-gradient(circle at 50% 40%, #2b303a, var(--panneau)); border-color: #46505f; cursor: pointer; }
   .case.pleine:hover { border-color: var(--accent); }
@@ -235,8 +239,8 @@
   /* type d'attaque et placement joués */
   .arme-jouee img, .armes-comparees img { width: 22px; height: 22px; vertical-align: middle; border-radius: 4px; margin-right: 6px; }
   .arme-jouee { display: inline-block; margin: 4px 0; }
-  .choix-attaque { display: grid; grid-template-columns: 2fr 3fr; gap: 8px; }
-  .choix-attaque .elements { --c: var(--accent); flex-wrap: nowrap; } .choix-attaque .elements button { white-space: nowrap; }
+  .choix-attaque { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; }
+  .choix-attaque .elements { --c: var(--accent); flex-wrap: nowrap; } .choix-attaque .elements button { flex: 1 1 auto; min-width: 0; }   /* police large : sur deux lignes plutôt que hors du panneau */
   .paire { border-top: 1px solid var(--bord); padding: 6px 0; }
   .paire .ou { font-size: 10px; color: var(--doux); text-align: center; margin: 2px 0; }
   .sort { display: grid; grid-template-columns: 34px 1fr; gap: 0 8px; padding: 3px 0; }
@@ -268,7 +272,7 @@
   .entete-sv { width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
   .entete-sv .titre { font-weight: 700; font-size: 16px; color: var(--accent); }
   .demande-sv { width: 100%; font-size: 12px; color: var(--doux); }
-  #enregistrerStuff { margin-top: 6px; } #enregistrerStuff[hidden] { display: none; }
+  #enregistrerStuff { margin-top: 6px; }
   /* ── autres vues ── */
   .vue.pleine { display: none; padding: 18px; overflow: auto; background: var(--fond); }
   .vue.pleine.actif { display: block; }
@@ -286,7 +290,6 @@
   .etiquette { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--panneau2); border: 1px solid var(--bord); color: var(--doux); display: inline-flex; align-items: center; gap: 4px; }
   .etiquette.impose { color: var(--accent2); border-color: color-mix(in srgb, var(--accent2) 50%, transparent); }
   .bandeau-provisoire { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panneau)); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 8px; padding: 6px 10px; margin-bottom: 10px; }
-  .bandeau-provisoire[hidden] { display: none; }
   .bandeau-provisoire .point { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s ease-in-out infinite; flex: none; }
   @keyframes pulse { 50% { opacity: .25; } }
   .zones { margin-top: 12px; }
@@ -351,7 +354,6 @@
     .pantin { grid-template-columns: var(--case) minmax(0, 1fr) var(--case); gap: 10px 12px; margin-left: 10px; margin-right: 10px; }
     .modale .carte { width: 100%; max-height: 100%; }
     .rangee-dofus { gap: 8px; }
-    .rangee-dofus .case { width: min(var(--case), calc((100vw - 68px) / 6)); height: min(var(--case), calc((100vw - 68px) / 6)); }
   }
   @media (max-width: 1250px) { body { overflow: auto; } #optimiser, #sauvegardes { grid-template-columns: 1fr; height: auto; } .vue.actif { height: auto; } .col { border-right: 0; border-bottom: 1px solid var(--bord); } }
 </style>
@@ -392,6 +394,7 @@
         <button data-v="distance" title="Je joue loin de la cible : les % Dommages distance comptent (sauf pour une attaque limitée au contact)">À distance</button>
         <button data-v="melee" title="Je joue au contact de la cible : les % Dommages mêlée comptent (sauf pour une attaque impossible au contact)">En mêlée</button></div></div>
     </div>
+    <p class="aide" id="aideAttaque"></p>
     <div id="modeElements" hidden>
       <div class="radios"><label><input type="radio" name="mode" value="equilibre" checked> Équilibré <span class="aide">(maximise le plus faible)</span></label>
       <label><input type="radio" name="mode" value="pondere"> Pondéré</label></div>
@@ -404,13 +407,13 @@
       <span class="aide">Objectif principal sacrifiable pour les bonus (%)</span><input id="tolerance" type="number" min="0" max="50" step="0.5" value="2">
     </div>
     <p class="aide" id="aideObjectif"></p>
-    <div class="l3" style="grid-template-columns:repeat(4,1fr);margin-top:6px">
+    <div class="l4">
       <div><label>Niveau</label><input id="niveau" type="number" min="1" max="200" value="200" placeholder="200" title="Vide = niveau 200"></div>
       <div><label>PA min</label><input id="minPA" type="number" value="12" min="7" max="12" placeholder="12" title="Vide = 12 PA minimum"></div>
       <div><label>PM min</label><input id="minPM" type="number" value="6" min="3" max="6" placeholder="6" title="Vide = 6 PM minimum"></div>
       <div><label title="% Critique minimum">Crit % min</label><input id="minCrit" type="number" value="0" min="0" max="100" placeholder="—"></div>
     </div>
-    <div class="l3 ligne-max" style="grid-template-columns:repeat(4,1fr);margin-top:4px" title="Maximums : vide = sans limite">
+    <div class="l4 ligne-max" title="Maximums : vide = sans limite">
       <div title="Niveau minimum des objets d'équipement (coiffe, cape, amulette, anneaux, ceinture, bottes, arme, bouclier) : écarte les objets trop bas niveau et accélère le calcul. Dofus, trophées, familiers et montures ne sont pas filtrés ; les objets imposés passent toujours. Vide = niveau − 10 (190 au niveau 200), 0 = aucun filtre."><label>Objets niv. min</label><input id="nivMinObjets" type="number" min="0" max="200" placeholder="190"></div>
       <div><label>PA max</label><input id="maxPA" type="number" min="7" max="12" placeholder="—"></div>
       <div><label>PM max</label><input id="maxPM" type="number" min="3" max="6" placeholder="—"></div>
@@ -468,7 +471,7 @@
     <div class="legende">
       <span><i style="background:var(--feu)"></i>Dracorune (couleur de l'élément ; <i style="background:#111;border:1px solid #cfcfcf"></i>Ébène, <i style="background:#eee"></i>Ivoire)</span>
       <span><b style="color:var(--accent)">PA/PM/PO</b> exo</span>
-      <span><b style="color:#8fa7d8">RFo, PDC, TD…</b> rune de transcendance (détail au survol)</span>
+      <span><b style="color:#8fa7d8">RFo, PDC, TDPS…</b> rune de transcendance (détail au survol)</span>
     </div>
   </div>
 
@@ -612,22 +615,42 @@ if (!IMPOSES || typeof IMPOSES !== "object" || Array.isArray(IMPOSES)) IMPOSES =
 const objetsExclus = new Map(lireMemo("objets_exclus", []));       // « je n'ai pas cet objet », mémorisés
 // demande et objets imposés du stuff affiché (RESULTAT) : pas ceux d'un calcul qui échoue, ni les réglages changés depuis
 let DERNIERE_DEMANDE = null, IMPOSES_CALCUL = {};
-let TACHE = null, ALTERNATIVES = null, ENVOI_ALTERNATIVES = null;
+let TACHE = null, ALTERNATIVES = null, ENVOI_ALTERNATIVES = null, TACHE_ALTERNATIVES = null;
+// page rechargée ou fermée : plus personne n'attend le calcul en cours, il s'arrête au lieu de retarder le suivant
+window.addEventListener("pagehide", () => {
+  if (window.MODE_AUTONOME) return;                    // sans serveur, le calcul s'arrête avec la page
+  for (const t of [TACHE, TACHE_ALTERNATIVES]) if (t) navigator.sendBeacon(`/api/taches/${t}/arreter`);
+});
+const COUPURE = "Le site ne répond pas : vérifie ta connexion, puis recommence.";
+const coupure = () => Object.assign(new Error(COUPURE), {coupure: true});
 const api = async (url, opts) => {
-  const r = await fetch(url, opts);
+  let r;
+  try { r = await fetch(url, opts); }
+  catch (e) { throw e instanceof TypeError ? coupure() : e; }      // réseau coupé (« Failed to fetch »)
   if (!r.ok) {
     const d = (await r.json().catch(() => ({}))).detail;
-    // FastAPI renvoie une liste d'erreurs quand la demande est mal formée (champ vide ou texte dans un nombre…)
-    throw new Error(Array.isArray(d) ? "Demande invalide : " + d.map(x => `${(x.loc || []).slice(1).join(".")} ${x.msg}`).join(" ; ") : d || r.statusText);
+    if (!d && [502, 503, 504].includes(r.status)) throw coupure();   // serveur intermédiaire sans réponse du site
+    throw new Error(d || `Erreur du site (${r.status})`);
   }
   return r.headers.get("content-type")?.includes("json") ? r.json() : r.text();
 };
+// état d'une tâche : elle continue sur le serveur pendant une coupure du réseau, la page réessaie (environ une minute)
+async function etatTache(url, signaler = () => {}) {
+  for (let essai = 1; ; essai++) {
+    try { return await api(url); }
+    catch (e) {
+      if (!e.coupure || essai >= 60) throw e;
+      signaler("Connexion perdue, nouvel essai…");
+      await new Promise(r => setTimeout(r, 1000));
+    }
+  }
+}
 const nom = c => NOMS[c] || c;
 const fmt = v => typeof v === "number" ? v.toLocaleString("fr-FR", {maximumFractionDigits: 1}) : (v ?? "—");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const icone = (id, cls = "ico") => id ? `<img class="${cls}" src="images/${id}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="${cls}" style="display:inline-block"></span>`;
 const signe = v => (v > 0 ? "+" : "") + v;
-const COUL = {feu: "var(--feu)", eau: "var(--eau)", terre: "var(--terre)", air: "var(--air)", neutre: "var(--neutre)", sorts: "var(--accent)", arme: "var(--accent)"};
+const COUL = {feu: "var(--feu)", eau: "var(--eau)", terre: "var(--terre)", air: "var(--air)", neutre: "var(--neutre)", sorts: "var(--accent)", arme: "var(--accent)", mixte: "var(--accent)"};
 const DR_ELEM = {ocre: "terre", turquoise: "eau", pourpre: "feu", emeraude: "air"};
 const CLES = ["agility","intelligence","chance","strength","damagePercent","airDamageBonus","fireDamageBonus","waterDamageBonus","earthDamageBonus","neutralDamageBonus","allDamageBonus","criticalHit","criticalDamageBonus","actionPoints","movementPoints","range","dealtDamageMultiplierSpells","vitality","wisdom"];
 // toutes les stats d'un objet, dans l'ordre du jeu (trophées : tacle, fuite, % dommages distance… et pas seulement CLES)
@@ -673,17 +696,22 @@ async function init() {
 }
 
 // ── objectif : éléments joués + bonus, mémorisés dans le navigateur
-const ELEMS_NOMS = {feu: "Feu", eau: "Eau", terre: "Terre", air: "Air", neutre: "Neutre", sorts: "Sorts cochés", arme: "Arme"};
+const ELEMS_NOMS = {feu: "Feu", eau: "Eau", terre: "Terre", air: "Air", neutre: "Neutre", sorts: "Sorts cochés", arme: "Arme", mixte: "Sorts et arme"};
 let ELEMS = [], BONUS = [], POIDS_EL = {};                 // aucun élément par défaut (comme après « Tout réinitialiser »)
 function lireMemo(cle, defaut) { try { const v = localStorage.getItem(cle); return v ? JSON.parse(v) : defaut; } catch (e) { return defaut; } }
 function ecrireMemo(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
-// attaques jouées (sorts ou coups d'arme) et placement (à distance ou en mêlée) : ils décident des % Dommages comptés
-let ATTAQUE = lireMemo("attaque", "sorts") === "arme" ? "arme" : "sorts";
-let PLACEMENT = lireMemo("placement", "distance") === "melee" ? "melee" : "distance";
-const NOM_PLACEMENT = {distance: "à distance", melee: "en mêlée"};
+// attaques jouées (sorts ou coups d'arme) et placement (à distance ou en mêlée) : ils décident des % Dommages comptés.
+// Chacun est facultatif : cliquer sur le choix actif le retire (« mixte »), et les deux comptent alors à parts égales
+const choixMemo = (cle, valeurs) => { const v = lireMemo(cle, valeurs[0]); return valeurs.includes(v) ? v : valeurs[0]; };
+let ATTAQUE = choixMemo("attaque", ["sorts", "arme", "mixte"]);
+let PLACEMENT = choixMemo("placement", ["distance", "melee", "mixte"]);
+const NOM_PLACEMENT = {distance: "à distance", melee: "en mêlée", mixte: "à distance et en mêlée"};
 function majChoixAttaque() {
-  $$("#choixAttaque button").forEach(b => b.classList.toggle("actif", b.dataset.v === ATTAQUE));
-  $$("#choixPlacement button").forEach(b => b.classList.toggle("actif", b.dataset.v === PLACEMENT));
+  for (const [id, choix] of [["#choixAttaque", ATTAQUE], ["#choixPlacement", PLACEMENT]])
+    $$(id + " button").forEach(b => { b.classList.toggle("actif", b.dataset.v === choix); b.setAttribute("aria-pressed", b.dataset.v === choix); });
+  const notes = [ATTAQUE === "mixte" ? "Sorts et arme comptent chacun pour moitié." : "",
+                 PLACEMENT === "mixte" ? "Chaque attaque possible des deux façons compte la moyenne entre distance et mêlée." : ""].filter(Boolean);
+  $("#aideAttaque").textContent = notes.join(" ") || "Facultatif : clique sur un choix actif pour le retirer, les deux comptent alors.";
 }
 function majObjectif() {
   $$("#elements button").forEach(b => b.classList.toggle("actif", ELEMS.includes(b.dataset.el)));
@@ -705,9 +733,9 @@ $$("#elements button").forEach(b => b.onclick = () => {
   const e = b.dataset.el; ELEMS = ELEMS.includes(e) ? ELEMS.filter(x => x !== e) : [...ELEMS, e]; majObjectif();
 });
 $$("input[name=mode]").forEach(r => r.onchange = majObjectif);
-$$("#choixAttaque button").forEach(b => b.onclick = () => { ATTAQUE = b.dataset.v; ecrireMemo("attaque", ATTAQUE); majChoixAttaque(); majNoteSorts(); });
+$$("#choixAttaque button").forEach(b => b.onclick = () => { ATTAQUE = ATTAQUE === b.dataset.v ? "mixte" : b.dataset.v; ecrireMemo("attaque", ATTAQUE); majChoixAttaque(); majNoteSorts(); });
 $$("#choixPlacement button").forEach(b => b.onclick = () => {
-  PLACEMENT = b.dataset.v; ecrireMemo("placement", PLACEMENT); majChoixAttaque();
+  PLACEMENT = PLACEMENT === b.dataset.v ? "mixte" : b.dataset.v; ecrireMemo("placement", PLACEMENT); majChoixAttaque();
   if (CLASSE) afficherSorts();                           // valeurs des sorts de classe pour ce placement
 });
 majChoixAttaque();
@@ -872,8 +900,9 @@ const sansOuvrir = f => ev => { ev.preventDefault(); ev.stopPropagation(); f(); 
 $("#viderImposes").onclick = sansOuvrir(viderImposes);
 $("#viderExclus").onclick = sansOuvrir(viderExclus);
 $("#viderIE").onclick = sansOuvrir(() => { viderImposes(); viderExclus(); });
-function exclure(id, nom) {                            // depuis les alternatives : « je n'ai pas cet objet »
-  objetsExclus.set(id, nom); majIE();
+function exclure(id, nom) {                            // « je n'ai pas cet objet » : fiche, mannequin ou alternatives
+  for (const [c, o] of Object.entries(IMPOSES)) if (o.id === id) delete IMPOSES[c];   // exclu ⇒ plus imposé, quel que soit l'emplacement
+  objetsExclus.set(id, nom); enregistrerImposes(); majIE();
   $$("details.groupe").forEach(d => { if (d.querySelector("#objetsExclus")) d.open = true; });
 }
 
@@ -949,7 +978,7 @@ $("#calculer").onclick = async () => {
     $("#etat").className = "erreur";
     $("#etat").textContent = ATTAQUE === "arme" ? "Choisis au moins un élément ou un bonus." : "Choisis au moins un élément, un sort ou un bonus."; return;
   }
-  const demande = {niveau: +$("#niveau").value || 200, elements: ELEMS, mode_elements: $("input[name=mode]:checked").value,
+  const demande = {niveau: $("#niveau").value === "" ? 200 : +$("#niveau").value, elements: ELEMS, mode_elements: $("input[name=mode]:checked").value,
                    poids_elements: POIDS_EL, bonus: BONUS, categories_activees: categoriesActivees(), tolerance_bonus: $("#tolerance").value === "" ? +($("#tolerance").placeholder || 2) : +$("#tolerance").value, minimums, maximums,
                    items_imposes: Object.values(IMPOSES).map(o => o.id), items_options: optionsImposes(), panoplies_completes: [...panosImposees.keys()], panoplies_exclues: [...panosExclues.keys()], sorts: coches,
                    // sans sort coché : sorts tirés au hasard (un par coût 2, 3, 4 PA et par élément), nouveau tirage à chaque calcul
@@ -972,7 +1001,7 @@ async function executerCalcul(demande) {
     TACHE = tache; $("#progression").hidden = false; $("#arreter").disabled = false; $("#arreter").textContent = "Arrêter";
     let vuProv = -1;                                    // dernier résultat provisoire affiché
     while (true) {
-      const t = await api(`/api/taches/${tache}?vu=${vuProv}`);
+      const t = await etatTache(`/api/taches/${tache}?vu=${vuProv}`, m => { $("#etat").textContent = m; });
       if (t.provisoire && t.etat === "en_cours") {        // premier stuff trouvé : affiché sans attendre la fin
         vuProv = t.n_provisoire; recevoir(t.provisoire);
       }
@@ -992,7 +1021,8 @@ async function executerCalcul(demande) {
 $("#arreter").onclick = async () => {
   if (!TACHE) return;
   $("#arreter").disabled = true; $("#arreter").textContent = "Arrêt demandé…";
-  try { await api(`/api/taches/${TACHE}/arreter`, {method: "POST"}); } catch (e) {}
+  try { await api(`/api/taches/${TACHE}/arreter`, {method: "POST"}); }
+  catch (e) { $("#arreter").disabled = false; $("#arreter").textContent = "Arrêter"; }   // demande perdue : à refaire
 };
 
 // ── pantin
@@ -1065,7 +1095,8 @@ function caseHtml(cle, it, libelle, lecture = false) {
     badges += `<span class="badge b-dr" title="Dracorune ${esc(code)}" style="background:${fond};border-color:${bord}"></span>`;
   }
   const a = it.amelioration;
-  const ab = it.amelioration_abrege || {"Ta Do Per So": "TD", "Pata Cri": "PC", "Pata Do Cri": "PDC"}[a];
+  // anciennes sauvegardes : badge absent, ou « TD » pour Ta Do Per So (TDPS depuis la 3.8.1, #58)
+  const ab = (it.amelioration_abrege !== "TD" && it.amelioration_abrege) || {"Ta Do Per So": "TDPS", "Pata Cri": "PCri", "Pata Do Cri": "PDC"}[a];
   const cs = ab && couleurStat(it.amelioration_gain?.stat);   // rune de transcendance : couleur de la stat gagnée
   if (a) badges += `<span class="badge b-amel ${ab ? "rune" : ""}" ${cs ? `style="--cs:${cs}"` : ""}>${esc(ab || a.replace(/exo /i, ""))}</span>`;
   if (it.impose) badges += `<span class="badge b-imp" title="Objet imposé">${CADENAS}</span>`;
@@ -1231,9 +1262,7 @@ async function ouvrirCase(cle, it) {
     if ($("#impRetirer")) $("#impRetirer").onclick = () => { delete IMPOSES[cle]; enregistrerImposes(); $("#modale").classList.remove("ouverte"); };
     if ($("#impValider")) $("#impValider").onclick = valider;
     if ($("#impExclure")) $("#impExclure").onclick = () => {
-      // exclure : l'objet ne peut plus être imposé (retiré des impositions, quel que soit l'emplacement)
-      for (const [c, o] of Object.entries(IMPOSES)) if (o.id === choix.id) delete IMPOSES[c];
-      exclure(choix.id, choix.nom); enregistrerImposes(); $("#modale").classList.remove("ouverte");
+      exclure(choix.id, choix.nom); $("#modale").classList.remove("ouverte");
     };
     if ($("#impInclure")) $("#impInclure").onclick = () => {
       objetsExclus.delete(choix.id); majIE(); rendu();
@@ -1580,7 +1609,7 @@ function ficheSort(id) {                                 // détail complet d'un
   }
   const groupes = s.groupes.filter(g => g.lignes.length || g.autres.length);
   let h = `<div class="sort"><img src="images/sorts/${s.icone_id}.png" alt="" onerror="this.style.visibility='hidden'">
-      <div class="titre">${esc(s.nom)} <span>${s.pa} PA · PO ${s.po_min}–${s.po_max} · crit ${s.taux_critique} % <span title="critique de base du sort + % Critique du stuff">(${s.critique_base} + ${RESULTAT?.total?.criticalHit || 0})</span> · % ${s.portee === "mêlée" ? "mêlée" : "distance"}${s.relance ? ` · relance ${s.relance}` : ""}${s.lancers_tour ? ` · ${s.lancers_tour}/tour` : ""}</span></div>
+      <div class="titre">${esc(s.nom)} <span>${s.pa} PA · PO ${s.po_min}–${s.po_max} · crit ${s.taux_critique} % <span title="critique de base du sort + % Critique du stuff">(${s.critique_base} + ${RESULTAT?.total?.criticalHit || 0})</span> · % ${s.portee === "mixte" ? "distance et mêlée (moyenne)" : s.portee}${s.relance ? ` · relance ${s.relance}` : ""}${s.lancers_tour ? ` · ${s.lancers_tour}/tour` : ""}</span></div>
       <div>${groupes.map(g => `${g.condition ? `<div class="cond">${esc(g.condition)} :</div>` : ""}${g.lignes.map(ligne).join("")}
         ${g.autres.length ? `<div class="autres">${g.autres.slice(0, 6).map(esc).join(" · ")}</div>` : ""}`).join("")}
         ${s.complexe ? `<div class="alerte">Mécanique particulière (invocation, sort déclenché…) : valeurs indicatives.</div>` : ""}</div></div>
@@ -1591,50 +1620,60 @@ function ficheSort(id) {                                 // détail complet d'un
   $("#modaleContenu").innerHTML = h; $("#modale").classList.add("ouverte");
 }
 
-// % distance et / ou % mêlée réellement comptés pour ces attaques (jamais les deux pour la même)
+// % distance et / ou % mêlée réellement comptés pour ces attaques (l'un, l'autre, ou la moyenne des deux sans placement choisi)
 function pctPlacement(attaques, t) {
-  const p = new Set(attaques.map(s => s.portee).filter(Boolean));
-  return (p.has("distance") ? ` · % distance <b>${t.dealtDamageMultiplierDistance || 0}</b>` : "") + (p.has("melee") ? ` · % mêlée <b>${t.dealtDamageMultiplierMelee || 0}</b>` : "");
+  const p = new Set(attaques.map(s => s.portee).filter(Boolean)), mixte = p.has("mixte");
+  return (mixte || p.has("distance") ? ` · % distance <b>${t.dealtDamageMultiplierDistance || 0}</b>` : "") + (mixte || p.has("melee") ? ` · % mêlée <b>${t.dealtDamageMultiplierMelee || 0}</b>` : "")
+    + (mixte ? " (moyenne des deux pour une attaque possible des deux façons)" : "");
 }
+const NOM_PORTEE = {distance: "distance", melee: "mêlée", mixte: "distance et mêlée"};
 // jet d'une ligne d'arme : « 17–28 Air (Neutre converti) », vol de vie signalé
 function htmlLigneArme(l, jet) {
   const el = ELEMS_NOMS[l.element] ? `<span style="color:${COUL[l.element]}">${ELEMS_NOMS[l.element]}</span>` : "meilleur élément";
   return `${jet[0] === jet[1] ? jet[0] : `${jet[0]}–${jet[1]}`} ${el}${l.origine && l.origine !== l.element ? ` <span class="aide">(${l.origine === "neutre" ? "Neutre converti" : "meilleur élément"})</span>` : ""}${(l.genre || l.type) === "vol" ? ` <span class="aide">vol de vie</span>` : ""}`;
 }
+function htmlLignesCoup(s) {                             // lignes du coup d'une arme et conversion à faire
+  return `<div class="bloc" style="margin-top:8px">${(s.lignes || []).map(l => `<div>${htmlLigneArme(l, l.jet)}${s.sans_critique ? "" : ` <span class="aide">· critique ${l.jet_critique[0]}–${l.jet_critique[1]}</span>`}</div>`).join("")}
+      ${(s.lignes_ignorees || []).map(l => `<div class="aide">${htmlLigneArme(l, l.jet)} : élément non joué, non compté</div>`).join("")}</div>
+    ${s.conversion ? `<p class="aide" style="margin-top:8px">Les lignes Neutre de l'arme sont à convertir en ${ELEMS_NOMS[s.conversion]} (potion ou gravure de forgemagie).</p>` : ""}`;
+}
+function htmlArmesComparees(r, s) {                      // armes essayées pendant le calcul, celle retenue en gras
+  const comparees = r.armes_comparees || [];
+  return comparees.length < 2 ? "" : `<h2 style="margin-top:12px">Armes comparées</h2><p class="aide">Meilleur stuff trouvé avec chaque arme (calcul rapide, sauf pour celle retenue).</p>
+    <div class="tableau armes-comparees"><table><tbody>${comparees.map(a => `<tr><td><span class="lien" data-item="${a.id}" title="Voir l'arme">${icone(a.icone_id, "")}${a.id === s.arme_id ? `<b>${esc(a.nom)}</b>` : esc(a.nom)}</span>${a.conversion ? ` <span class="aide">(en ${ELEMS_NOMS[a.conversion]})</span>` : ""}</td><td class="n" style="white-space:nowrap">${a.pa} PA</td><td class="n" style="white-space:nowrap"><b>${fmt(a.score_par_pa)}</b> / PA</td></tr>`).join("")}</tbody></table></div>`;
+}
 function htmlCoupArme(r) {                               // onglet Dégâts d'un calcul à l'arme
-  const dd = r.degats_elements.arme, s = dd.sorts[0], t = r.total, comparees = r.armes_comparees || [];
+  const dd = r.degats_elements.arme, s = dd.sorts[0], t = r.total;
   const crit = s.sans_critique ? "aucun" : `${Math.round(s.taux_critique * 100)} %`;
   let h = `<h2 style="color:${COUL.arme};margin-top:8px">Arme · ${fmt(dd.score_par_pa)} / PA</h2>
     <div class="arme-jouee lien" data-item="${s.arme_id}" title="Voir l'arme">${icone(s.icone_id, "")}<b>${esc(s.sort_nom)}</b></div>
     <div class="tableau"><table><thead><tr><th class="n">PA</th><th class="n">Crit</th><th class="n">Normal</th><th class="n">Critique</th><th class="n">Moyenne</th><th class="n">/ PA</th></tr></thead><tbody>
     <tr><td class="n">${s.pa}</td><td class="n">${crit}</td><td class="n">${fmt(Math.round(s.normal))}</td><td class="n">${s.sans_critique ? "—" : fmt(Math.round(s.critique))}</td><td class="n">${fmt(Math.round(s.attendu))}</td><td class="n"><b>${fmt(s.par_pa)}</b></td></tr>
     </tbody></table></div>
-    <div class="bloc" style="margin-top:8px">${(s.lignes || []).map(l => `<div>${htmlLigneArme(l, l.jet)}${s.sans_critique ? "" : ` <span class="aide">· critique ${l.jet_critique[0]}–${l.jet_critique[1]}</span>`}</div>`).join("")}
-      ${(s.lignes_ignorees || []).map(l => `<div class="aide">${htmlLigneArme(l, l.jet)} : élément non joué, non compté</div>`).join("")}</div>
-    ${s.conversion ? `<p class="aide" style="margin-top:8px">Les lignes Neutre de l'arme sont à convertir en ${ELEMS_NOMS[s.conversion]} (potion ou gravure de forgemagie).</p>` : ""}
-    <p class="aide" style="margin-top:8px">${s.portee === "melee" ? "Coup donné en mêlée" : "Coup donné à distance"}. Dégâts par tour : <b>${fmt(Math.round(dd.degats_par_tour))}</b> en ${dd.coups_par_tour} coup${dd.coups_par_tour > 1 ? "s" : ""}${s.coups_tour && dd.coups_par_tour === s.coups_tour ? " (limite de l'arme)" : ""}.</p>
+    ${htmlLignesCoup(s)}
+    <p class="aide" style="margin-top:8px">Coup donné ${NOM_PLACEMENT[s.portee]}${s.portee === "mixte" ? " (moyenne des deux)" : ""}. Dégâts par tour : <b>${fmt(Math.round(dd.degats_par_tour))}</b> en ${dd.coups_par_tour} coup${dd.coups_par_tour > 1 ? "s" : ""}${s.coups_tour && dd.coups_par_tour === s.coups_tour ? " (limite de l'arme)" : ""}.</p>
     <p class="aide" style="margin-top:8px">Carac + Puissance <b>${s.caracteristique_effective}</b> · Dommages fixes <b>${s.dommages_fixes}</b> · Dommages Critiques <b>${s.dommages_critiques}</b> · Critique du stuff <b>${t.criticalHit || 0} %</b>${s.sans_critique ? " (arme sans bonus de coup critique : elle n'en fait jamais)" : ` (+ ${s.critique_base} % de l'arme, plafonné à 100 %)`} · % armes <b>${t.dealtDamageMultiplierWeapon || 0}</b>${pctPlacement(dd.sorts, t)}</p>`;
-  if (comparees.length > 1) h += `<h2 style="margin-top:12px">Armes comparées</h2><p class="aide">Meilleur stuff trouvé avec chaque arme (calcul rapide, sauf pour celle retenue).</p>
-    <div class="tableau armes-comparees"><table><tbody>${comparees.map(a => `<tr><td><span class="lien" data-item="${a.id}" title="Voir l'arme">${icone(a.icone_id, "")}${a.id === s.arme_id ? `<b>${esc(a.nom)}</b>` : esc(a.nom)}</span>${a.conversion ? ` <span class="aide">(en ${ELEMS_NOMS[a.conversion]})</span>` : ""}</td><td class="n" style="white-space:nowrap">${a.pa} PA</td><td class="n" style="white-space:nowrap"><b>${fmt(a.score_par_pa)}</b> / PA</td></tr>`).join("")}</tbody></table></div>`;
-  return h;
+  return h + htmlArmesComparees(r, s);
 }
 function afficherDetail(Z = ZONE_CALCUL) {
   const r = Z.lecture ? SAUVEGARDE?.resultat : RESULTAT; if (!r) return;
   const ong = Z.lecture ? ONGLET_SV : ONGLET;          // onglet affiché dans cette zone
-  const t = r.total, d = r.degats; let h = "";
+  const t = r.total, d = r.degats; let h = "", coup = null;
   if (ong === "degats") {
     if (!d) h = `<p class="aide">Aucun élément choisi : pas de calcul de dégâts.</p>`;
     else if (r.degats_elements?.arme) h = htmlCoupArme(r);
     else for (const [e, dd] of Object.entries(r.degats_elements || {"": d})) {
       const s0 = dd.sorts[0];
-      h += `${e ? `<h2 style="color:${COUL[e]};margin-top:8px">${ELEMS_NOMS[e]} · ${fmt(dd.score_par_pa)} / PA</h2>` : ""}<div class="tableau"><table><thead><tr><th>${e === "sorts" ? "Sort coché" : r.parametres?.tirage != null ? "Sort tiré au hasard" : "Sort de référence"}</th><th class="n">PA</th><th class="n">Crit</th><th class="n">Normal / crit</th><th class="n">Moyenne</th><th class="n">/ PA</th></tr></thead><tbody>
-        ${dd.sorts.map(s => `<tr><td>${s.sort_nom ? `<img src="images/sorts/${s.icone_id}.png" alt="" style="width:20px;height:20px;vertical-align:middle;border-radius:4px;margin-right:4px" onerror="this.style.display='none'"><b>${esc(s.sort_nom)}</b> <br><span class="aide">${esc(s.classe || "")}${s.jet_normal ? ` · ${esc(s.sort)} · ${s.jet_normal[0]}–${s.jet_normal[1]} (crit ${s.jet_critique[0]}–${s.jet_critique[1]})` : ` · ${(s.elements || []).map(x => ELEMS_NOMS[x]).join(" + ")}${s.portee === "melee" ? " · mêlée" : s.portee ? " · distance" : ""}`}</span>` : esc(s.sort)}</td><td class="n">${s.pa}</td><td class="n" style="white-space:nowrap">${Math.round(s.taux_critique * 100)} %</td><td class="n" style="white-space:nowrap">${fmt(Math.round(s.normal))} / ${fmt(Math.round(s.critique))}</td><td class="n">${fmt(Math.round(s.attendu))}</td><td class="n"><b>${fmt(s.par_pa)}</b></td></tr>`).join("")}
+      coup = dd.sorts.find(s => s.type === "arme");    // calcul avec les sorts et l'arme
+      h += `${e ? `<h2 style="color:${COUL[e]};margin-top:8px">${ELEMS_NOMS[e]} · ${fmt(dd.score_par_pa)} / PA</h2>` : ""}<div class="tableau"><table><thead><tr><th>${coup ? "Attaque" : e === "sorts" ? "Sort coché" : r.parametres?.tirage != null ? "Sort tiré au hasard" : "Sort de référence"}</th><th class="n">PA</th><th class="n">Crit</th><th class="n">Normal / crit</th><th class="n">Moyenne</th><th class="n">/ PA</th></tr></thead><tbody>
+        ${dd.sorts.map(s => `<tr><td>${s === coup ? `<span class="lien" data-item="${s.arme_id}" title="Voir l'arme"><img src="images/${s.icone_id}.png" alt="" style="width:20px;height:20px;vertical-align:middle;border-radius:4px;margin-right:4px" onerror="this.style.display='none'"><b>${esc(s.sort_nom)}</b></span> <br><span class="aide">Arme · ${s.elements.map(x => ELEMS_NOMS[x]).join(" + ")} · ${NOM_PORTEE[s.portee]}</span>` : s.sort_nom ? `<img src="images/sorts/${s.icone_id}.png" alt="" style="width:20px;height:20px;vertical-align:middle;border-radius:4px;margin-right:4px" onerror="this.style.display='none'"><b>${esc(s.sort_nom)}</b> <br><span class="aide">${esc(s.classe || "")}${s.jet_normal ? ` · ${esc(s.sort)} · ${s.jet_normal[0]}–${s.jet_normal[1]} (crit ${s.jet_critique[0]}–${s.jet_critique[1]})` : ` · ${(s.elements || []).map(x => ELEMS_NOMS[x]).join(" + ")}${s.portee ? ` · ${NOM_PORTEE[s.portee]}` : ""}`}</span>` : esc(s.sort)}</td><td class="n">${s.pa}</td><td class="n" style="white-space:nowrap">${Math.round(s.taux_critique * 100)} %</td><td class="n" style="white-space:nowrap">${fmt(Math.round(s.normal))} / ${fmt(Math.round(s.critique))}</td><td class="n">${fmt(Math.round(s.attendu))}</td><td class="n"><b>${fmt(s.par_pa)}</b></td></tr>`).join("")}
         </tbody></table></div>
-        <p class="aide" style="margin-top:10px">Carac + Puissance <b>${s0.caracteristique_effective}</b> · Dommages fixes <b>${s0.dommages_fixes}</b> · Dommages Critiques <b>${s0.dommages_critiques}</b> · Critique du stuff <b>${t.criticalHit || 0} %</b> (+ critique de base de chaque sort, plafonné à 100 %) · % sorts <b>${t.dealtDamageMultiplierSpells || 0}</b>${pctPlacement(dd.sorts, t)}</p>
+        <p class="aide" style="margin-top:10px">Carac + Puissance <b>${s0.caracteristique_effective}</b> · Dommages fixes <b>${s0.dommages_fixes}</b> · Dommages Critiques <b>${s0.dommages_critiques}</b> · Critique du stuff <b>${t.criticalHit || 0} %</b> (+ critique de base de chaque sort, plafonné à 100 %) · % sorts <b>${t.dealtDamageMultiplierSpells || 0}</b>${coup ? ` · % armes <b>${t.dealtDamageMultiplierWeapon || 0}</b>` : ""}${pctPlacement(dd.sorts, t)}</p>
 `;
     }
+    if (coup) h += `<h2 style="margin-top:12px">Coup de l'arme</h2><p class="aide">Le score compte les sorts pour moitié et le coup de l'arme pour l'autre moitié.</p>${htmlLignesCoup(coup)}${htmlArmesComparees(r, coup)}`;
     if (d && r.parametres?.tirage != null) h += `<p class="aide" style="margin-top:10px">Sorts tirés au hasard parmi tous les sorts de classe de l'élément (un à 2, 3 et 4 PA) : un nouveau tirage à chaque calcul. Coche des sorts de classe pour choisir toi-même.</p>`;
-    if (d) h += `        <div class="formule">dégâts = floor(Base × (100 + Carac + Pui) / 100)<br>&nbsp;&nbsp;+ Dommages [+ Dommages Critiques]<br>&nbsp;&nbsp;× (100 + % ${r.degats_elements?.arme ? "armes" : "sorts"})/100 × (100 + % distance ou % mêlée)/100<br>moyenne = normal × (1 − crit) + critique × crit<br>crit = critique de base ${r.degats_elements?.arme ? "de l'arme" : "du sort"} + % Critique du stuff (max 100 %)</div>`;
+    if (d) h += `        <div class="formule">dégâts = floor(Base × (100 + Carac + Pui) / 100)<br>&nbsp;&nbsp;+ Dommages [+ Dommages Critiques]<br>&nbsp;&nbsp;× (100 + % ${r.degats_elements?.arme ? "armes" : coup ? "sorts ou % armes" : "sorts"})/100 × (100 + ${r.parametres?.placement === "mixte" ? "moyenne de % distance et % mêlée" : "% distance ou % mêlée"})/100<br>moyenne = normal × (1 − crit) + critique × crit<br>crit = critique de base ${r.degats_elements?.arme ? "de l'arme" : coup ? "du sort ou de l'arme" : "du sort"} + % Critique du stuff (max 100 %)</div>`;
   } else if (ong === "panoplies") {
     h = r.panoplies.length ? r.panoplies.map(p => `<div style="margin-bottom:12px"><b class="lienPano" data-pano="${p.id}" title="Voir les objets de la panoplie">${esc(p.nom)}</b> <span class="aide">(${p.nb_items} objets portés)</span>
         <div class="compoPanoZone" data-zone="${p.id}"></div>
@@ -1671,7 +1710,7 @@ function afficherDetail(Z = ZONE_CALCUL) {
         <p class="aide" style="margin-top:8px">Points utilisés : <b>${fmt(P.points_utilises)}</b> sur ${fmt(P.points_disponibles)}${P.points_restants ? ` (${P.points_restants} sans effet sur ce calcul : à placer en Vitalité, par exemple)` : ""}. Total = stuff + personnage.</p>`;
     }
   } else if (ong === "alternatives") {
-    h = `<p class="aide">Pour chaque objet du stuff : le meilleur stuff sans lui (calcul rapide, ~2 s par objet) et ce qui change. Utile si tu n'as pas un objet.</p>`;
+    h = `<p class="aide">Pour chaque objet du stuff : le meilleur stuff sans lui (calcul rapide, moins d'une seconde par objet) et ce qui change. Utile si tu n'as pas un objet.</p>`;
     if (!ALTERNATIVES) h += `<button class="principal" id="lancerAlternatives">Calculer les alternatives</button><div id="etatAlt" class="aide"></div>`;
     else if (ALTERNATIVES.enCours) h += `<div class="barre" style="margin:8px 0"><i style="width:${Math.round(ALTERNATIVES.progression * 100)}%"></i></div><p class="aide">${esc(ALTERNATIVES.etape || "")}</p>`;
     else if (ALTERNATIVES.erreur) h += `<p class="erreur">${esc(ALTERNATIVES.erreur)}</p>`;
@@ -1726,7 +1765,7 @@ function afficherCartePerso(r, Z = ZONE_CALCUL) {
 // ── alternatives : meilleur stuff sans chaque objet (calcul rapide côté serveur)
 async function arreterAlternatives() {                  // un nouveau calcul n'attend pas des alternatives devenues inutiles
   const envoi = ENVOI_ALTERNATIVES; if (!envoi) return;
-  ENVOI_ALTERNATIVES = null; ALTERNATIVES = null; if (ONGLET === "alternatives") afficherDetail();
+  ENVOI_ALTERNATIVES = TACHE_ALTERNATIVES = null; ALTERNATIVES = null; if (ONGLET === "alternatives") afficherDetail();
   try { const {tache} = await envoi; await api(`/api/taches/${tache}/arreter`, {method: "POST"}); } catch (e) {}
 }
 async function lancerAlternatives() {
@@ -1738,8 +1777,9 @@ async function lancerAlternatives() {
     ENVOI_ALTERNATIVES = envoi = api("/api/alternatives", {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({demande: DERNIERE_DEMANDE, items: r.items.map(i => i.id), valeur: r.degats ? r.degats.score_par_pa : r.score})});
     const {tache} = await envoi;
+    if (ENVOI_ALTERNATIVES === envoi) TACHE_ALTERNATIVES = tache;
     while (true) {
-      const t = await api(`/api/taches/${tache}`);
+      const t = await etatTache(`/api/taches/${tache}`);
       if (ENVOI_ALTERNATIVES !== envoi) return;         // arrêtées par un nouveau calcul
       if (t.etat === "termine") { ALTERNATIVES = {lignes: t.resultat.alternatives, reference: t.resultat.valeur_reference}; break; }
       if (t.etat === "erreur") { ALTERNATIVES = {erreur: t.erreur}; break; }
@@ -1751,7 +1791,7 @@ async function lancerAlternatives() {
     if (ENVOI_ALTERNATIVES !== envoi) return;
     ALTERNATIVES = {erreur: e.message};
   }
-  ENVOI_ALTERNATIVES = null;
+  ENVOI_ALTERNATIVES = TACHE_ALTERNATIVES = null;
   if (ONGLET === "alternatives") afficherDetail();
 }
 
@@ -1759,7 +1799,7 @@ async function lancerAlternatives() {
 const dateFr = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("fr-FR", {dateStyle: "short", timeStyle: "short"}); };
 function resumeStuff(r, demande) {                       // quelques chiffres pour la liste des emplacements
   // éléments joués dans l'ordre de la demande (sans « Sorts cochés ») ; à défaut, ceux du résultat
-  const codes = demande?.elements?.length ? demande.elements : Object.keys(r.degats_elements || {}).filter(e => e !== "sorts" && e !== "arme");
+  const codes = demande?.elements?.length ? demande.elements : Object.keys(r.degats_elements || {}).filter(e => !["sorts", "arme", "mixte"].includes(e));
   const elements = codes.map(e => ELEMS_NOMS[e] || e);
   const classe = CLASSES.find(c => c.id === CLASSE_CALCUL)?.nom || null;
   return {niveau: demande?.niveau ?? null, classe, elements, score_par_pa: r.degats?.score_par_pa ?? null,
@@ -1803,7 +1843,7 @@ function texteDemande(d) {
           (d.elements || []).length > 1 ? (d.mode_elements === "pondere" ? "pondéré" : "équilibré") : "",
           d.sorts?.length ? `${d.sorts.length} sort(s) coché(s)` : "",
           // (sauvegardes d'avant la 3.6.0 : pas de choix, rien à afficher)
-          d.attaque === "arme" ? "coups d'arme" : "", d.placement ? NOM_PLACEMENT[d.placement] : "", ...m, ...x,
+          d.attaque === "arme" ? "coups d'arme" : d.attaque === "mixte" ? "sorts et arme" : "", d.placement ? NOM_PLACEMENT[d.placement] : "", ...m, ...x,
           // (sauvegardes d'avant la 3.5.0 : pas de filtre, rien à afficher)
           !("niveau_min_objets" in d) ? "" : d.niveau_min_objets === 0 ? "objets de tous niveaux" : `objets niv. ≥ ${d.niveau_min_objets ?? Math.max(0, d.niveau - 10)}`,
           d.bonus?.length ? "puis " + d.bonus.map(nom).join(", ") : "",
@@ -1911,10 +1951,7 @@ async function ouvrirObjet(id) {
   $("#modaleContenu").innerHTML = h; $("#modale").classList.add("ouverte");
   $("#modaleContenu .fermer").onclick = () => $("#modale").classList.remove("ouverte");
   $$("#modaleContenu .compoPano [data-item]").forEach(e => { if (+e.dataset.item !== it.id) e.onclick = () => ouvrirObjet(e.dataset.item); });
-  if ($("#ficheExclure")) $("#ficheExclure").onclick = () => {
-    for (const [c, o] of Object.entries(IMPOSES)) if (o.id === it.id) delete IMPOSES[c];   // exclu ⇒ plus imposé
-    exclure(it.id, it.nom); enregistrerImposes(); ouvrirObjet(it.id);
-  };
+  if ($("#ficheExclure")) $("#ficheExclure").onclick = () => { exclure(it.id, it.nom); ouvrirObjet(it.id); };
   if ($("#ficheInclure")) $("#ficheInclure").onclick = () => {
     objetsExclus.delete(it.id); majIE(); ouvrirObjet(it.id);
   };
@@ -1963,7 +2000,7 @@ $("#lancerImport").onclick = async () => {
   try {
     const {tache} = await api("/api/import", {method: "POST"});
     while (true) {
-      const t = await api(`/api/taches/${tache}`);
+      const t = await etatTache(`/api/taches/${tache}`, m => { $("#journalImport").textContent += `\n${m}`; });
       $("#journalImport").textContent = `${t.etat} · ${t.duree} s\n` + t.journal.join("\n"); $("#journalImport").scrollTop = 1e9;
       if (t.etat === "termine" || t.etat === "erreur") break;
       await new Promise(r => setTimeout(r, 1500));

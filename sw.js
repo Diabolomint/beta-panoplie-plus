@@ -1,7 +1,7 @@
 // Panoplie+ sur GitHub Pages : ajoute les en-têtes d'isolation (mémoire partagée, pour « Arrêter »), que GitHub Pages ne
 // permet pas de régler, et garde les fichiers lourds dans le navigateur : seule la première visite les télécharge.
 // VERSION (empreinte du contenu) est posée par outils/construire.py : une nouvelle publication renouvelle le cache.
-const CACHE = "panoplie-2d91ff8b5df2";
+const CACHE = "panoplie-c56bd2f72226";
 const LOURD = /\/(pyodide|pglite|python|images)\/|\/base\.pglite$/;
 const ecritures = new Map();                            // mises en cache en cours, par adresse
 

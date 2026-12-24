@@ -794,17 +794,19 @@
       "tolerance_bonus_pct": 2
     },
     "armes": {
-      "_commentaire": "Calcul des coups d'arme (choix « Arme » du site). conversion_neutre : les lignes Neutre de l'arme (dégâts et vol de vie) sont converties dans l'élément joué, à 100 % depuis la 3.7 (potions et gravures de forgemagie) ; false = l'arme garde ses éléments d'origine. critique_exige_bonus : une arme dont le bonus de dommages en coup critique est à 0 ne fait jamais de coup critique ; une arme à 0 % de critique avec un bonus en fait grâce au critique du stuff. armes_classees : nombre d'armes, triées sur la force de leur coup, dont on estime le meilleur stuff ; armes_essayees : nombre des mieux classées pour lesquelles un stuff est vraiment calculé (armes_essayees_rapide : pour chaque alternative) ; duree_max_essai_s : durée maximale d'une passe pendant ces essais. « autonome » : valeurs de l'application autonome (téléphone).",
+      "_commentaire": "Calcul des coups d'arme (choix « Arme » du site). conversion_neutre : les lignes Neutre de l'arme (dégâts et vol de vie) sont converties dans l'élément joué, à 100 % depuis la 3.7 (potions et gravures de forgemagie) ; false = l'arme garde ses éléments d'origine. critique_exige_bonus : une arme dont le bonus de dommages en coup critique est à 0 ne fait jamais de coup critique ; une arme à 0 % de critique avec un bonus en fait grâce au critique du stuff. armes_classees : nombre d'armes, triées sur la force de leur coup, dont on estime le meilleur stuff ; armes_essayees : nombre des mieux classées pour lesquelles un stuff est vraiment calculé (armes_essayees_rapide : pour chaque alternative) ; ecart_calcul_complet_pct : les armes dont l'essai est à moins de ce pourcentage de la meilleure ont aussi droit au calcul complet, l'ordre pouvant s'inverser (0 = seulement l'arme retenue) ; duree_max_essai_s : durée maximale d'une passe pendant ces essais. « autonome » : valeurs de l'application autonome (téléphone).",
       "conversion_neutre": true,
       "critique_exige_bonus": true,
       "armes_classees": 60,
       "armes_essayees": 6,
       "armes_essayees_rapide": 3,
+      "ecart_calcul_complet_pct": 3,
       "duree_max_essai_s": 8,
       "autonome": {
         "armes_classees": 20,
         "armes_essayees": 3,
-        "armes_essayees_rapide": 1
+        "armes_essayees_rapide": 1,
+        "ecart_calcul_complet_pct": 0
       }
     },
     "sorts": {
@@ -1095,8 +1097,7 @@
       {
         "code": "ta_do_per_so",
         "item_id": 20613,
-        "nom": "Rune Ta Do Per So",
-        "abrege": "TD"
+        "nom": "Rune Ta Do Per So"
       }
     ],
     "_runes": "Compléments facultatifs par rune : code, badge du site (abrege), limite propre (stat_max_objet, qui remplace celle des densités).",
