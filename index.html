@@ -156,6 +156,10 @@
   .alt { border-top: 1px solid var(--bord); padding: 7px 0; font-size: 12.5px; }
   .alt img { width: 26px; height: 26px; vertical-align: middle; border-radius: 4px; margin-right: 4px; }
   .alt .rempl { color: var(--doux); margin-top: 3px; }
+  /* alternatives : le stuff en petites cases, pour choisir l'objet à remplacer */
+  .choix-alt { --case: 42px; display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .choix-alt .case { padding: 0; } #lancerAlternatives { margin-bottom: 8px; }
+  .choix-alt .case.choisie { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
   #etat { font-size: 12px; color: var(--doux); margin-top: 6px; min-height: 16px; }
   #etat.erreur { color: var(--rouge); }
   .journal { font: 11px/1.4 ui-monospace, monospace; color: var(--doux); white-space: pre-wrap; max-height: 160px; overflow: auto; background: #0d0f12; border-radius: 6px; padding: 8px; margin-top: 6px; }
@@ -619,7 +623,7 @@ if (!IMPOSES || typeof IMPOSES !== "object" || Array.isArray(IMPOSES)) IMPOSES =
 const objetsExclus = new Map(lireMemo("objets_exclus", []));       // « je n'ai pas cet objet », mémorisés
 // demande et objets imposés du stuff affiché (RESULTAT) : pas ceux d'un calcul qui échoue, ni les réglages changés depuis
 let DERNIERE_DEMANDE = null, IMPOSES_CALCUL = {};
-let TACHE = null, ALTERNATIVES = null, ENVOI_ALTERNATIVES = null, TACHE_ALTERNATIVES = null;
+let TACHE = null, ALTERNATIVES = null, ENVOI_ALTERNATIVES = null, TACHE_ALTERNATIVES = null, ARRET_ALTERNATIVES = Promise.resolve();
 // page rechargée ou fermée : plus personne n'attend le calcul en cours, il s'arrête au lieu de retarder le suivant
 window.addEventListener("pagehide", () => {
   if (window.MODE_AUTONOME) return;                    // sans serveur, le calcul s'arrête avec la page
@@ -1715,26 +1719,27 @@ function afficherDetail(Z = ZONE_CALCUL) {
         <p class="aide" style="margin-top:8px">Points utilisés : <b>${fmt(P.points_utilises)}</b> sur ${fmt(P.points_disponibles)}${P.points_restants ? ` (${P.points_restants} sans effet sur ce calcul : à placer en Vitalité, par exemple)` : ""}. Total = stuff + personnage.</p>`;
     }
   } else if (ong === "alternatives") {
-    h = `<p class="aide">Pour chaque objet du stuff : le meilleur stuff sans lui (calcul rapide, moins d'une seconde par objet) et ce qui change. Utile si tu n'as pas un objet.</p>`;
-    if (!ALTERNATIVES) h += `<button class="principal" id="lancerAlternatives">Calculer les alternatives</button><div id="etatAlt" class="aide"></div>`;
-    else if (ALTERNATIVES.enCours) h += `<div class="barre" style="margin:8px 0"><i style="width:${Math.round(ALTERNATIVES.progression * 100)}%"></i></div><p class="aide">${esc(ALTERNATIVES.etape || "")}</p>`;
-    else if (ALTERNATIVES.erreur) h += `<p class="erreur">${esc(ALTERNATIVES.erreur)}</p>`;
-    else {
-      const parId = Object.fromEntries(r.items.map(i => [i.id, i]));
-      const unite = r.degats ? "dégâts / PA" : "";
-      h += ALTERNATIVES.lignes.sort((a, b) => (a.ecart ?? -1e9) - (b.ecart ?? -1e9)).map(l => {
-        const it = parId[l.item_id] || {nom: l.item_id};
+    const A = ALTERNATIVES, unite = r.degats ? "dégâts / PA" : "", parId = Object.fromEntries(r.items.map(i => [i.id, i]));
+    h = `<p class="aide">Choisis l'objet à remplacer : le calcul cherche le meilleur stuff sans lui (calcul rapide, quelques secondes au plus) et montre ce qui change. Utile si tu n'as pas un objet.</p>
+      <div class="choix-alt">${r.items.map(i => `<button class="case pleine ${A?.objet === i.id ? "choisie" : ""}" data-remplacer="${i.id}" title="Remplacer ${esc(i.nom)}" aria-label="Remplacer ${esc(i.nom)}" aria-pressed="${A?.objet === i.id}">${icone(i.icone_id, "")}</button>`).join("")}</div>
+      <button class="second" id="lancerAlternatives">Calculer pour chaque objet du stuff</button><div id="etatAlt" class="aide"></div>`;
+    if (A?.enCours) h += `<div class="barre" style="margin:8px 0"><i id="barreAlt" style="width:${Math.round(A.progression * 100)}%"></i></div><p class="aide">${parId[A.objet] ? `Sans <b>${esc(parId[A.objet].nom)}</b> : ` : ""}<span id="etapeAlt">${esc(A.etape || "")}</span></p>`;
+    else if (A?.erreur) h += `<p class="erreur">${esc(A.erreur)}</p>`;
+    else if (A) {
+      h += A.lignes.filter(l => A.objet == null || l.item_id === A.objet).sort((a, b) => (a.ecart ?? -1e9) - (b.ecart ?? -1e9)).map(l => {
+        const it = parId[l.item_id] || {nom: l.item_id}, exclu = objetsExclus.has(l.item_id);
         const corps = l.impossible ? `<span class="erreur">Sans lui : ${esc(l.impossible)}</span>`
-          : `Sans lui : <b>${l.ecart ? fmt(l.ecart) + " " + unite : "≈ aucune perte"}</b>
+          : `Sans lui : <b>${l.ecart ? (l.ecart > 0 ? "+" : "") + fmt(l.ecart) + " " + unite : "≈ aucune perte"}</b>
              <div class="rempl">${l.remplacants.length ? "Remplacé par : " + l.remplacants.map(x => `${icone(x.icone_id, "")}${esc(x.nom)}${x.dracorune ? ` (Dracorune ${esc(x.dracorune.split(":")[1] || x.dracorune.split(":")[0])})` : ""}`).join(", ") : "aucun objet nouveau"}${l.aussi_retires.length ? ` · retire aussi ${l.aussi_retires.map(i => esc(parId[i]?.nom || i)).join(", ")}` : ""}</div>`;
         return `<div class="alt">${icone(it.icone_id, "")}<b>${esc(it.nom)}</b> <span class="aide">${esc(it.emplacement || "")}</span>
-          <button class="second" style="float:right;font-size:11px;padding:2px 6px" data-exclure="${l.item_id}" data-nom="${esc(it.nom)}">Je ne l'ai pas</button><div>${corps}</div></div>`;
-      }).join("") + `<p class="aide" style="margin-top:8px">Écarts mesurés en mode rapide (référence ${fmt(ALTERNATIVES.reference)}). « Je ne l'ai pas » ajoute l'objet aux objets exclus ; relance ensuite le calcul.</p>`;
+          <button class="second" style="float:right;font-size:11px;padding:2px 6px" data-exclure="${l.item_id}" data-nom="${esc(it.nom)}" ${exclu ? "disabled" : ""}>${exclu ? "Exclu ✓" : "Je ne l'ai pas"}</button><div>${corps}</div></div>`;
+      }).join("") + `<p class="aide" style="margin-top:8px">Écarts mesurés en mode rapide (référence ${fmt(A.reference)}). « Je ne l'ai pas » ajoute l'objet aux objets exclus ; relance ensuite le calcul.</p>`;
     }
   }
   const zone = $(Z.detail);
   zone.innerHTML = h;
-  zone.querySelector("#lancerAlternatives")?.addEventListener("click", lancerAlternatives);
+  zone.querySelector("#lancerAlternatives")?.addEventListener("click", () => lancerAlternatives());
+  $$(`${Z.detail} [data-remplacer]`).forEach(e => e.onclick = () => lancerAlternatives(+e.dataset.remplacer));
   $$(`${Z.detail} [data-exclure]`).forEach(b => b.onclick = () => { exclure(+b.dataset.exclure, b.dataset.nom); b.textContent = "Exclu ✓"; b.disabled = true; });
   $$(`${Z.detail} [data-item]`).forEach(e => e.onclick = () => ouvrirObjet(e.dataset.item));
   // onglet Panoplies : objets de chaque panoplie (✓ = porté dans le stuff), clic → fiche de l'objet
@@ -1767,37 +1772,58 @@ function afficherCartePerso(r, Z = ZONE_CALCUL) {
     }).join("")}</div>`;
 }
 
-// ── alternatives : meilleur stuff sans chaque objet (calcul rapide côté serveur)
-async function arreterAlternatives() {                  // un nouveau calcul n'attend pas des alternatives devenues inutiles
-  const envoi = ENVOI_ALTERNATIVES; if (!envoi) return;
+// ── alternatives : meilleur stuff sans l'objet choisi, ou sans chaque objet (calcul rapide côté serveur)
+// un nouveau calcul n'attend pas des alternatives devenues inutiles : promesse tenue quand leur arrêt est vraiment fait
+// (sans serveur, un seul drapeau d'arrêt sert à tous les calculs : le suivant ne doit partir qu'après, #82)
+function arreterAlternatives() {
+  const envoi = ENVOI_ALTERNATIVES; if (!envoi) return ARRET_ALTERNATIVES;
   ENVOI_ALTERNATIVES = TACHE_ALTERNATIVES = null; ALTERNATIVES = null; if (ONGLET === "alternatives") afficherDetail();
-  try { const {tache} = await envoi; await api(`/api/taches/${tache}/arreter`, {method: "POST"}); } catch (e) {}
+  return ARRET_ALTERNATIVES = (async () => {
+    try {
+      const {tache} = await envoi; await api(`/api/taches/${tache}/arreter`, {method: "POST"});
+      while (!["termine", "erreur"].includes((await api(`/api/taches/${tache}`)).etat)) await new Promise(res => setTimeout(res, 100));
+    } catch (e) {}
+  })();
 }
-async function lancerAlternatives() {
+async function lancerAlternatives(objet = null) {       // objet : id de l'objet à remplacer ; null : chaque objet du stuff
   const r = RESULTAT; if (!r || !DERNIERE_DEMANDE) return;
   if ($("#calculer").disabled) { $("#etatAlt").textContent = "Attends la fin du calcul en cours."; return; }
+  if (ALTERNATIVES?.enCours && ALTERNATIVES.objet === objet) return;
+  // lignes déjà calculées pour ce stuff : gardées quand on choisit un autre objet
+  const {lignes = [], reference} = ALTERNATIVES || {}, connu = id => lignes.some(l => l.item_id === id);
+  const arret = arreterAlternatives();                  // un autre objet en cours : inutile de le finir
+  const montrer = etat => { ALTERNATIVES = {objet, lignes, reference, ...etat}; if (ONGLET === "alternatives") afficherDetail(); };
+  if (objet == null ? r.items.every(i => connu(i.id)) : connu(objet)) { montrer(); return; }
   let envoi = null;
-  ALTERNATIVES = {enCours: true, progression: 0, etape: "démarrage"}; afficherDetail();
+  montrer({enCours: true, progression: 0, etape: "démarrage"});
   try {
-    ENVOI_ALTERNATIVES = envoi = api("/api/alternatives", {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({demande: DERNIERE_DEMANDE, items: r.items.map(i => i.id), valeur: r.degats ? r.degats.score_par_pa : r.score})});
+    const corps = JSON.stringify({demande: DERNIERE_DEMANDE, items: r.items.map(i => i.id), remplacer: objet, valeur: r.degats ? r.degats.score_par_pa : r.score});
+    ENVOI_ALTERNATIVES = envoi = arret.then(() => {
+      if (ENVOI_ALTERNATIVES !== envoi) throw new Error("remplacées avant l'envoi");
+      return api("/api/alternatives", {method: "POST", headers: {"Content-Type": "application/json"}, body: corps});
+    });
     const {tache} = await envoi;
     if (ENVOI_ALTERNATIVES === envoi) TACHE_ALTERNATIVES = tache;
     while (true) {
       const t = await etatTache(`/api/taches/${tache}`);
-      if (ENVOI_ALTERNATIVES !== envoi) return;         // arrêtées par un nouveau calcul
-      if (t.etat === "termine") { ALTERNATIVES = {lignes: t.resultat.alternatives, reference: t.resultat.valeur_reference}; break; }
-      if (t.etat === "erreur") { ALTERNATIVES = {erreur: t.erreur}; break; }
-      ALTERNATIVES = {enCours: true, progression: t.progression || 0, etape: t.etape};
-      if (ONGLET === "alternatives") afficherDetail();
+      if (ENVOI_ALTERNATIVES !== envoi) return;         // arrêtées par un nouveau calcul ou un autre objet
+      if (t.etat === "termine") {
+        const neuves = t.resultat.alternatives;
+        montrer({lignes: [...lignes.filter(l => !neuves.some(n => n.item_id === l.item_id)), ...neuves], reference: t.resultat.valeur_reference});
+        break;
+      }
+      if (t.etat === "erreur") { montrer({erreur: t.erreur}); break; }
+      Object.assign(ALTERNATIVES, {progression: t.progression || 0, etape: t.etape});
+      if ($("#barreAlt")) {                             // seule la barre change : les cases ne clignotent pas
+        $("#barreAlt").style.width = `${Math.round(ALTERNATIVES.progression * 100)}%`; $("#etapeAlt").textContent = t.etape || "";
+      }
       await new Promise(res => setTimeout(res, 500));
     }
   } catch (e) {
     if (ENVOI_ALTERNATIVES !== envoi) return;
-    ALTERNATIVES = {erreur: e.message};
+    montrer({erreur: e.message});
   }
   ENVOI_ALTERNATIVES = TACHE_ALTERNATIVES = null;
-  if (ONGLET === "alternatives") afficherDetail();
 }
 
 // ── stuffs sauvegardés : 8 emplacements (local/sauvegardes.json sur le serveur), instantanés en lecture seule
