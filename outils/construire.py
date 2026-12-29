@@ -52,7 +52,7 @@ def ecrire_reponses(src, dsn, out):
 def sans_paquet(out, nom):
     """Retire un paquet de Pyodide dont le calcul n'a pas besoin ici (scipy : 14 Mo, remplacé par highspy)."""
     lock = json.loads((out / "pyodide" / "pyodide-lock.json").read_text())
-    (out / "pyodide" / lock["packages"][nom]["file_name"]).unlink()
+    (out / "pyodide" / lock["packages"][nom]["file_name"]).unlink(missing_ok=True)      # absent si la source ne le prend plus
 
 
 def installer_solveur(pyodide):
@@ -90,12 +90,14 @@ def main():
     ecrire_reponses(src, a.dsn, out)
     sans_paquet(out, "scipy")
     # code Python : compilé, les sources retirées
-    modules = sorted((out / "python").glob("*.py")) + [out / "autonome.py"]
+    if (out / "autonome.py").exists():                 # à la racine jusqu'à la 3.11.5, dans python/ ensuite
+        (out / "autonome.py").replace(out / "python" / "autonome.py")
+    modules = sorted((out / "python").glob("*.py"))
     subprocess.run(["node", str(ICI / "compiler.mjs"), a.pyodide, str(out / "python"), *map(str, modules)], check=True)
     for f in modules:
         f.unlink()
     noms = json.loads((out / "python" / "fichiers.json").read_text())
-    noms = [n + "c" if n.endswith(".py") else n for n in noms] + ["autonome.pyc"]
+    noms = [n + "c" if n.endswith(".py") else n for n in dict.fromkeys([*noms, "autonome.py"])]
     (out / "python" / "fichiers.json").write_text(json.dumps(noms))
     # parties inutiles de PGlite
     for d in ("contrib", "live", "node-postgres", "worker"):
