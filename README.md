@@ -1,4 +1,4 @@
-# Panoplie+ : essai sur GitHub Pages
+# Panoplie+ : le site GitHub
 
 Le site Panoplie+ sans serveur : <https://diabolomint.github.io/beta-panoplie-plus/>
 
@@ -21,7 +21,7 @@ Application non officielle, sans lien avec Ankama. DOFUS est une marque d'Ankama
 
 ## Publier une nouvelle version
 
-**Uniquement sur demande du porteur du projet.** Rien n'est automatique : une évolution de Panoplie+ ne met pas ce site à jour.
+**À chaque mise à jour demandée par le porteur du projet**, une fois la version fusionnée dans le dépôt de Panoplie+. Rien n'est automatique : la fusion seule ne met pas ce site à jour. L'application Android, elle, attend sa validation.
 
 1. Dans le dépôt de Panoplie+ : import des données avec les icônes, puis `pg_dump` et `mobile/base_pglite.mjs`, comme pour l'application (`docs/android.md`).
 2. Ici : `python outils/construire.py --source DÉPÔT --pyodide DOSSIER --pglite DOSSIER --base base.tar.gz --images DOSSIER --dsn ADRESSE` (`--dsn` : la base PostgreSQL de l'import, pour écrire d'avance les réponses demandées dès l'ouverture).
