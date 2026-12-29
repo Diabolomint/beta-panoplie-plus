@@ -39,9 +39,18 @@
       "actionPoints": 7,
       "movementPoints": 3
     },
+    "_base_paliers": "PA et PM de base aux niveaux où ils diffèrent de « base » : [jusqu'au niveau, valeur]. Un personnage a 6 PA, et gagne le septième au niveau 100.",
+    "base_paliers": {
+      "actionPoints": [[99, 6]]
+    },
     "objectif": {
       "actionPoints": 12,
       "movementPoints": 6
+    },
+    "_objectif_paliers": "PA et PM minimums proposés par le site aux bas niveaux, où 12 PA et 6 PM sont hors de portée : [jusqu'au niveau, valeur] ; au-delà, « objectif ».",
+    "objectif_paliers": {
+      "actionPoints": [[19, 7], [49, 8]],
+      "movementPoints": [[19, 3], [49, 4]]
     },
     "plafond": {
       "actionPoints": 12,
@@ -211,9 +220,10 @@
       "trophee": "Trophées",
       "prysmaradite": "Prysmaradites"
     },
-    "_niveau_min_objets": "Niveau minimum des objets d'équipement proposés au calcul (filtre vers le bas, pour accélérer). Le site le règle à chaque calcul ; case vide = niveau du personnage moins ecart_defaut (190 au niveau 200). Seules les catégories listées sont filtrées : Dofus, trophées, prysmaradites, familiers et montures ne le sont jamais (beaucoup des meilleurs sont de bas niveau). Les objets imposés et les panoplies imposées au complet passent toujours.",
+    "_niveau_min_objets": "Niveau minimum des objets d'équipement proposés au calcul (filtre vers le bas, pour accélérer). Le site le règle à chaque calcul ; case vide = niveau du personnage moins ecart_defaut (190 au niveau 200), à partir du niveau de personnage a_partir_du_niveau ; en dessous, aucun filtre, car il retirait des objets utiles (jusqu'à 25 % de dégâts perdus). Seules les catégories listées sont filtrées : Dofus, trophées, prysmaradites, familiers et montures ne le sont jamais (beaucoup des meilleurs sont de bas niveau). Les objets imposés et les panoplies imposées au complet passent toujours.",
     "niveau_min_objets": {
       "ecart_defaut": 10,
+      "a_partir_du_niveau": 199,
       "categories": ["coiffe", "cape", "amulette", "anneau", "ceinture", "bottes", "arme", "bouclier"]
     },
     "_max_par_categorie": "Nombre maximum d'objets d'une catégorie dans un stuff : une seule Prysmaradite (premier emplacement Dofus/trophée). Deux trophées identiques sont déjà impossibles (un objet ne s'équipe qu'une fois) ; mineur, normal et majeur d'un même type se cumulent.",

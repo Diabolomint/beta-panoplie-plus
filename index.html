@@ -413,13 +413,13 @@
     <p class="aide" id="aideObjectif"></p>
     <div class="l4">
       <div><label>Niveau</label><input id="niveau" type="number" min="1" max="200" value="200" placeholder="200" title="Vide = niveau 200"></div>
-      <div><label>PA min</label><input id="minPA" type="number" value="12" min="7" max="12" placeholder="12" title="Vide = 12 PA minimum"></div>
-      <div><label>PM min</label><input id="minPM" type="number" value="6" min="3" max="6" placeholder="6" title="Vide = 6 PM minimum"></div>
+      <div><label>PA min</label><input id="minPA" type="number" value="12" min="6" max="12" placeholder="12" title="Vide = la valeur en gris (12 PA, moins à bas niveau)"></div>
+      <div><label>PM min</label><input id="minPM" type="number" value="6" min="3" max="6" placeholder="6" title="Vide = la valeur en gris (6 PM, moins à bas niveau)"></div>
       <div><label title="% Critique minimum">Crit % min</label><input id="minCrit" type="number" value="0" min="0" max="100" placeholder="—"></div>
     </div>
     <div class="l4 ligne-max" title="Maximums : vide = sans limite">
-      <div title="Niveau minimum des objets d'équipement (coiffe, cape, amulette, anneaux, ceinture, bottes, arme, bouclier) : écarte les objets trop bas niveau et accélère le calcul. Dofus, trophées, familiers et montures ne sont pas filtrés ; les objets imposés passent toujours. Vide = niveau − 10 (190 au niveau 200), 0 = aucun filtre."><label>Objets niv. min</label><input id="nivMinObjets" type="number" min="0" max="200" placeholder="190"></div>
-      <div><label>PA max</label><input id="maxPA" type="number" min="7" max="12" placeholder="—"></div>
+      <div title="Niveau minimum des objets d'équipement (coiffe, cape, amulette, anneaux, ceinture, bottes, arme, bouclier) : écarte les objets trop bas niveau et accélère le calcul. Dofus, trophées, familiers et montures ne sont pas filtrés ; les objets imposés passent toujours. Vide = la valeur en gris (190 au niveau 200, 0 sous le niveau 199), 0 = aucun filtre."><label>Objets niv. min</label><input id="nivMinObjets" type="number" min="0" max="200" placeholder="190"></div>
+      <div><label>PA max</label><input id="maxPA" type="number" min="6" max="12" placeholder="—"></div>
       <div><label>PM max</label><input id="maxPM" type="number" min="3" max="6" placeholder="—"></div>
       <div><label title="% Critique maximum">Crit % max</label><input id="maxCrit" type="number" min="0" max="100" placeholder="—"></div>
     </div>
@@ -748,8 +748,29 @@ $$("#choixPlacement button").forEach(b => b.onclick = () => {
 });
 majChoixAttaque();
 $("#ajoutBonus").onchange = () => { const c = $("#ajoutBonus").value; if (c && !BONUS.includes(c)) { BONUS.push(c); ecrireMemo("bonus", BONUS); } $("#ajoutBonus").value = ""; majObjectif(); };
-// niveau minimum des objets : vide = niveau − 10 (affiché en grisé), mémorisé comme les autres champs
-const majNivMinObjets = () => { $("#nivMinObjets").placeholder = Math.max(0, (+$("#niveau").value || 200) - 10); };
+// réglages selon le niveau (règles du projet, /api/minimums) : PA et PM de base, minimums proposés, filtre des objets
+let PAR_NIVEAU = {base: {}, base_paliers: {}, objectif: {actionPoints: 12, movementPoints: 6}, objectif_paliers: {}, niveau_min_objets: {}};
+const palier = (valeur, paliers, niveau) => (paliers || []).find(([jusqua]) => niveau <= jusqua)?.[1] ?? valeur;
+const niveauPerso = () => +$("#niveau").value || 200;
+const minimumPropose = (code, niveau = niveauPerso()) => palier(PAR_NIVEAU.objectif[code], PAR_NIVEAU.objectif_paliers[code], niveau);
+const basePerso = (code, niveau = niveauPerso()) => palier(PAR_NIVEAU.base[code], PAR_NIVEAU.base_paliers[code], niveau);
+const CASES_PA_PM = [["#minPA", "#maxPA", "actionPoints"], ["#minPM", "#maxPM", "movementPoints"]];
+// cases vides : la valeur utilisée est affichée en grisé et suit le niveau
+function majNivMinObjets() {
+  const n = niveauPerso(), f = PAR_NIVEAU.niveau_min_objets;
+  $("#nivMinObjets").placeholder = n < (f.a_partir_du_niveau || 0) ? 0 : Math.max(0, n - (f.ecart_defaut ?? 10));
+  for (const [min, max, code] of CASES_PA_PM) {
+    $(min).placeholder = minimumPropose(code);
+    if (basePerso(code) != null) $(min).min = $(max).min = basePerso(code);
+  }
+}
+// niveau changé : un minimum de PA ou de PM laissé à la valeur proposée est vidé, il suit alors le niveau (en grisé)
+let niveauDesCases = 200;
+$("#niveau").addEventListener("change", () => {
+  for (const [min, , code] of CASES_PA_PM)
+    if ($(min).value === String(minimumPropose(code, niveauDesCases))) $(min).value = "";
+  niveauDesCases = niveauPerso();
+});
 $("#nivMinObjets").value = lireMemo("niveau_min_objets", "");
 $("#nivMinObjets").oninput = () => ecrireMemo("niveau_min_objets", $("#nivMinObjets").value);
 $("#niveau").addEventListener("input", majNivMinObjets);
@@ -763,7 +784,7 @@ function chargerMinimums() {
   for (const [id, code] of [["#maxPA", "actionPoints"], ["#maxPM", "movementPoints"], ["#maxCrit", "criticalHit"]])
     if (memoMax[code] !== undefined) $(id).value = memoMax[code];
   { const n = lireMemo("niveau", null); if (n !== null) $("#niveau").value = n; }
-  majNivMinObjets();
+  niveauDesCases = niveauPerso(); majNivMinObjets();
   ELEMS = lireMemo("elements", []); BONUS = lireMemo("bonus", []); POIDS_EL = lireMemo("poids_el", {});
   const mode = lireMemo("mode_el", "equilibre"); $$("input[name=mode]").forEach(r => r.checked = r.value === mode);
   $$("#elements button").forEach(b => b.classList.toggle("actif", ELEMS.includes(b.dataset.el)));   // affiché tout de suite
@@ -777,6 +798,7 @@ async function chargerReglages() {
   try {
     const m = await api("/api/minimums");
     GROUPES_STATS = m.groupes;                     // familles de stats (onglet Toutes les stats)
+    if (m.par_niveau) { PAR_NIVEAU = m.par_niveau; majNivMinObjets(); }
     $("#autresMinimums").innerHTML = m.groupes.map(g => `<details class="groupe"><summary>${esc(g.nom)}</summary><div class="mins minmax">
       <span></span><span class="entete">min</span><span class="entete">max</span>
       ${g.minimums.map(x => `<label for="min_${x.code}">${pastille(x.code)}${esc(x.libelle)}</label><input id="min_${x.code}" data-code="${x.code}" type="number" placeholder="—" value="${memo[x.code] ?? ""}">${
@@ -988,9 +1010,8 @@ $("#calculer").onclick = async () => {
   for (const [id, code] of [["#minPA", "actionPoints"], ["#minPM", "movementPoints"], ["#minCrit", "criticalHit"]])
     minimums[code] = $(id).value === "" ? "" : +$(id).value;     // vide : mémorisé vide
   const memoMins = {...minimums};
-  const DEFAUTS_VIDES = {actionPoints: 12, movementPoints: 6};        // case vide : 12 PA, 6 PM (comme niveau 200) ;
-  for (const c of Object.keys(minimums))                                // critique vide : pas de minimum
-    if (minimums[c] === "") { if (c in DEFAUTS_VIDES) minimums[c] = DEFAUTS_VIDES[c]; else delete minimums[c]; }
+  for (const c of Object.keys(minimums))                                // case vide : minimum proposé à ce niveau (12 PA et
+    if (minimums[c] === "") { if (minimumPropose(c) != null) minimums[c] = minimumPropose(c); else delete minimums[c]; }   // 6 PM au niveau 200) ; critique : aucun
   $$("#autresMinimums input[data-code]").forEach(i => { if (i.value !== "") minimums[i.dataset.code] = +i.value; });
   ecrireMemo("minimums_v2", {...minimums, ...memoMins});
   ecrireMemo("niveau", $("#niveau").value);
@@ -1398,13 +1419,16 @@ function afficher() {
   afficherDetail();
   afficherSorts();
 }
+// stat plafonnée par le jeu ou par un objet porté (« 7 PA max. ») : le surplus n'est pas compté
+const textePlafond = p => `${p.source ? `« ${p.source} » limite` : "Le jeu limite"} à ${p.plafond} ${nom(p.stat)} ; surplus non compté : ${p.perdu}.`;
 function afficherKpis(r, Z = ZONE_CALCUL) {
   const d = r.degats, t = r.total, k = [];
   const de = r.degats_elements || {};
   for (const [e, dd] of Object.entries(de)) k.push([`${ELEMS_NOMS[e]} / PA`, fmt(dd.score_par_pa), 1, e]);
   if (d) k.push(["Dégâts / tour" + (Object.keys(de).length > 1 ? " (min.)" : ""), fmt(Math.round(d.degats_par_tour)), 1]);
   for (const [c, v] of Object.entries(r.bonus || {})) k.push([nom(c), fmt(v), 0, "bonus"]);
-  k.push(["PA", r.pa, 0, "c:actionPoints"], ["PM", r.pm, 0, "c:movementPoints"], ["Critique", r.crit + " %", 0, "c:criticalHit"]);
+  const plaf = c => (r.plafonds || []).filter(x => x.stat === c).map(textePlafond).join(" ");
+  k.push(["PA", r.pa, 0, "c:actionPoints", plaf("actionPoints")], ["PM", r.pm, 0, "c:movementPoints", plaf("movementPoints")], ["Critique", r.crit + " %", 0, "c:criticalHit"]);
   if (r.survie) k.push([`PV (${fmt(r.survie.pv_base)} base + ${fmt(t.vitality || 0)} Vita)`, fmt(r.survie.pv), 0, "c:vitality"]);
   else k.push(["Vitalité", fmt(t.vitality || 0), 0, "c:vitality"]);
   if (!("magicFind" in (r.bonus || {}))) k.push([nom("magicFind"), fmt(t.magicFind || 0)]);   // toujours affichée (déjà là si c'est un bonus demandé)
@@ -1412,7 +1436,7 @@ function afficherKpis(r, Z = ZONE_CALCUL) {
   k.push(["Dracorunes", maxDr != null ? `${nDr} / ${maxDr}` : nDr]);
   if (r.survie) k.push(["PV effectifs", fmt(r.survie.pv_effectifs)]);
   if (t.range) k.push(["Portée", signe(t.range), 0, "c:range"]);
-  $(Z.kpis).innerHTML = k.map(([l, v, f, e]) => `<div class="kpi ${f ? "fort" : ""}" ${e && COUL[e] ? `style="border-color:${COUL[e]}"` : e === "bonus" ? `style="border-color:var(--accent2)"` : ""}><div class="v" ${e && COUL[e] ? `style="color:${COUL[e]}"` : e?.startsWith("c:") ? `style="color:${couleurStat(e.slice(2))}"` : ""}>${v}</div><div class="l">${esc(l)}</div></div>`).join("");
+  $(Z.kpis).innerHTML = k.map(([l, v, f, e, bulle]) => `<div class="kpi ${f ? "fort" : ""}" ${bulle ? `title="${esc(bulle)}" ` : ""}${e && COUL[e] ? `style="border-color:${COUL[e]}"` : e === "bonus" ? `style="border-color:var(--accent2)"` : ""}><div class="v" ${e && COUL[e] ? `style="color:${COUL[e]}"` : e?.startsWith("c:") ? `style="color:${couleurStat(e.slice(2))}"` : ""}>${v}</div><div class="l">${esc(l)}</div></div>`).join("");
 }
 $$("#ongletsDetails button").forEach(b => b.onclick = () => {
   $$("#ongletsDetails button").forEach(x => x.classList.remove("actif")); b.classList.add("actif");
@@ -1722,7 +1746,8 @@ function afficherDetail(Z = ZONE_CALCUL) {
     const familles = statsParFamille(Object.keys(t).filter(k => t[k]));
     h = `<table><tbody>${familles.map(g => `<tr class="famille"><td colspan="2">${esc(g.nom)}</td></tr>` + g.codes.map(k => [k, t[k]]).map(([k, v]) => `<tr><td>${pastille(k)}${esc(nom(k))}${der[k] ? ` <span class="aide" title="Part tirée des caractéristiques (règle personnage.stats_derivees)">dont ${fmt(der[k])} des caractéristiques</span>` : ""}</td><td class="n stat-c" style="--cs:${couleurStat(k) || "inherit"}">${signe(v)}</td></tr>`).join("")).join("")}</tbody></table>
       ${Object.keys(der).length ? `<p class="aide" style="margin-top:8px">Stats dérivées : Initiative = Force + Intelligence + Chance + Agilité ; Tacle = Agilité / 10 ; Fuite = Chance / 10 ; Retrait et Esquive PA/PM = Sagesse / 10 ; Prospection = 100 + Chance / 10 (parties entières, ajoutées aux bonus des objets).</p>` : ""}
-      <p class="aide">Stuff + personnage (parchemins et points de caractéristiques), sans la base de 7 PA et 3 PM. Calculé en ${r.duree_s} s.</p>`;
+      <p class="aide">Stuff + personnage (parchemins et points de caractéristiques), sans la base ${r.base ? `de ${r.base.actionPoints} PA et ${r.base.movementPoints} PM` : "de PA et de PM"}. Calculé en ${r.duree_s} s.</p>
+      ${(r.plafonds || []).map(p => `<p class="aide">${esc(textePlafond(p))}</p>`).join("")}`;
   } else if (ong === "perso") {
     const P = r.personnage;
     if (!P) h = `<p class="aide">Pas d'information sur le personnage pour ce calcul.</p>`;
@@ -1884,8 +1909,9 @@ function viderVueSauvegarde() {
   $("#svCartePerso").hidden = true;
   $("#svDetail").innerHTML = `<p class="aide">Choisis un emplacement pour voir son stuff.</p>`;
 }
-function texteDemande(d) {
+function texteDemande(d, r) {
   if (!d) return "";
+  const nivMin = r?.parametres?.niveau_min_objets ?? 0;     // filtre des objets appliqué au calcul
   const m = Object.entries(d.minimums || {}).filter(([, v]) => v).map(([k, v]) => `${nom(k)} ≥ ${v}${k === "criticalHit" ? " %" : ""}`);
   const x = Object.entries(d.maximums || {}).filter(([, v]) => v != null).map(([k, v]) => `${nom(k)} ≤ ${v}`);
   return [`Niveau ${d.niveau}`, (d.elements || []).map(e => ELEMS_NOMS[e] || e).join(" + ") || "aucun élément",
@@ -1894,7 +1920,7 @@ function texteDemande(d) {
           // (sauvegardes d'avant la 3.6.0 : pas de choix, rien à afficher)
           d.attaque === "arme" ? "coups d'arme" : d.attaque === "mixte" ? "sorts et arme" : "", d.placement ? NOM_PLACEMENT[d.placement] : "", ...m, ...x,
           // (sauvegardes d'avant la 3.5.0 : pas de filtre, rien à afficher)
-          !("niveau_min_objets" in d) ? "" : d.niveau_min_objets === 0 ? "objets de tous niveaux" : `objets niv. ≥ ${d.niveau_min_objets ?? Math.max(0, d.niveau - 10)}`,
+          !("niveau_min_objets" in d) ? "" : nivMin ? `objets niv. ≥ ${nivMin}` : "objets de tous niveaux",
           d.avec_exos === false ? "sans exo" : "", d.avec_runes === false ? "sans rune de transcendance" : "",
           d.bonus?.length ? "puis " + d.bonus.map(nom).join(", ") : "",
           d.items_imposes?.length ? `${d.items_imposes.length} objet(s) imposé(s)` : "",
@@ -1906,7 +1932,7 @@ async function afficherSauvegarde(n) {
   SAUVEGARDE = s;
   $$("#emplacements .emp").forEach(b => b.classList.toggle("actif", +b.dataset.n === n));
   $("#enteteSv").innerHTML = `<span class="titre">${n}. ${esc(s.nom)}</span><span class="aide">enregistré le ${esc(dateFr(s.date))}${s.version_code ? ` · site v${esc(s.version_code)}` : ""}${s.resultat.arrete ? " · calcul arrêté avant la fin" : ""}</span>`;
-  $("#demandeSv").textContent = texteDemande(s.demande);
+  $("#demandeSv").textContent = texteDemande(s.demande, s.resultat);
   afficherKpis(s.resultat, ZONE_SV);
   afficherCartePerso(s.resultat, ZONE_SV);
   dessinerPantin(s.resultat, ZONE_SV, s.imposes);
