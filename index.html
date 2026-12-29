@@ -756,10 +756,8 @@ $("#niveau").addEventListener("input", majNivMinObjets);
 $("#tolerance").oninput = () => ecrireMemo("tolerance", $("#tolerance").value === "" ? "" : +$("#tolerance").value);
 
 // ── minimums (depuis les règles), mémorisés dans le navigateur
-async function chargerMinimums() {
-  let memo = {};
-  try { memo = JSON.parse(localStorage.getItem("minimums_v2") || "{}"); } catch (e) {}
-  const memoMax = lireMemo("maximums", {});
+function chargerMinimums() {
+  const memo = lireMemo("minimums_v2", {}), memoMax = lireMemo("maximums", {});
   for (const [id, code] of [["#minPA", "actionPoints"], ["#minPM", "movementPoints"], ["#minCrit", "criticalHit"]])
     if (memo[code] !== undefined) $(id).value = memo[code];
   for (const [id, code] of [["#maxPA", "actionPoints"], ["#maxPM", "movementPoints"], ["#maxCrit", "criticalHit"]])
@@ -769,6 +767,13 @@ async function chargerMinimums() {
   ELEMS = lireMemo("elements", []); BONUS = lireMemo("bonus", []); POIDS_EL = lireMemo("poids_el", {});
   const mode = lireMemo("mode_el", "equilibre"); $$("input[name=mode]").forEach(r => r.checked = r.value === mode);
   $$("#elements button").forEach(b => b.classList.toggle("actif", ELEMS.includes(b.dataset.el)));   // affiché tout de suite
+  REGLAGES = chargerReglages();
+}
+// réglages dont la liste vient des règles : autres minimums et maximums, bonus, trophées et prysmaradites, tolérance.
+// « Calculer » les attend : sans eux, la demande serait incomplète et les minimums mémorisés seraient effacés (#87)
+let REGLAGES = null;                                     // promesse : null une fois les réglages affichés, sinon l'erreur
+async function chargerReglages() {
+  const memo = lireMemo("minimums_v2", {}), memoMax = lireMemo("maximums", {});
   try {
     const m = await api("/api/minimums");
     GROUPES_STATS = m.groupes;                     // familles de stats (onglet Toutes les stats)
@@ -789,7 +794,13 @@ async function chargerMinimums() {
       $("#nbMinimums").textContent = [n ? `${n} autre(s) minimum(s)` : "", nx ? `${nx} maximum(s)` : ""].filter(Boolean).join(" · ") + (n || nx ? " actif(s)" : ""); };
     $$("#autresMinimums input").forEach(i => i.addEventListener("input", maj)); maj();
     $$("#autresMinimums details").forEach(d => { if ([...d.querySelectorAll("input")].some(i => i.value !== "")) d.open = true; });
-  } catch (e) {}
+    return null;
+  } catch (e) { return e; }
+}
+async function attendreReglages() {
+  if (await REGLAGES) REGLAGES = chargerReglages();      // réponse perdue : redemandée
+  const erreur = await REGLAGES;
+  if (erreur) throw erreur;
 }
 
 let GROUPES_STATS = [];
@@ -806,7 +817,10 @@ function statsParFamille(codes) {
   autres.codes.sort((a, b) => nom(a).localeCompare(nom(b)));
   return [...res, autres].filter(g => g.codes.length);
 }
-function categoriesActivees() { return $$("#categoriesActivables input:checked").map(i => i.dataset.categorie); }
+function categoriesActivees() {                          // cases pas encore affichées : le choix mémorisé
+  const cases = $$("#categoriesActivables input");
+  return cases.length ? cases.filter(i => i.checked).map(i => i.dataset.categorie) : lireMemo("categories_activees", []);
+}
 
 // ── imposer / exclure (menu de gauche) : sélecteurs avec liste déroulante. Les éléments déjà dans la liste ne sont
 // plus proposés ; ceux de la liste opposée sont signalés (« imposée », « exclu ») et y passent si on les choisit.
@@ -966,6 +980,10 @@ $("#boutonMaj").onclick = ouvrirMiseAJour;
 
 // ── calcul
 $("#calculer").onclick = async () => {
+  $("#calculer").disabled = true; $("#etat").className = ""; $("#etat").textContent = "Chargement des réglages…";
+  try { await attendreReglages(); }
+  catch (e) { $("#etat").className = "erreur"; $("#etat").textContent = `Réglages pas encore chargés, calcul non lancé. ${e.message}`; return; }
+  finally { $("#calculer").disabled = false; }
   const minimums = {};
   for (const [id, code] of [["#minPA", "actionPoints"], ["#minPM", "movementPoints"], ["#minCrit", "criticalHit"]])
     minimums[code] = $(id).value === "" ? "" : +$(id).value;     // vide : mémorisé vide
