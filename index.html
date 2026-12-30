@@ -1435,7 +1435,7 @@ function afficherKpis(r, Z = ZONE_CALCUL) {
   const nDr = r.items.filter(i => i.dracorune).length, maxDr = r.parametres?.dracorunes_max;
   k.push(["Dracorunes", maxDr != null ? `${nDr} / ${maxDr}` : nDr]);
   if (r.survie) k.push(["PV effectifs", fmt(r.survie.pv_effectifs)]);
-  if (t.range) k.push(["Portée", signe(t.range), 0, "c:range"]);
+  if (!("range" in (r.bonus || {}))) k.push(["Portée", signe(t.range || 0), 0, "c:range"]);   // toujours affichée, même à 0 (déjà là si c'est un bonus demandé)
   $(Z.kpis).innerHTML = k.map(([l, v, f, e, bulle]) => `<div class="kpi ${f ? "fort" : ""}" ${bulle ? `title="${esc(bulle)}" ` : ""}${e && COUL[e] ? `style="border-color:${COUL[e]}"` : e === "bonus" ? `style="border-color:var(--accent2)"` : ""}><div class="v" ${e && COUL[e] ? `style="color:${COUL[e]}"` : e?.startsWith("c:") ? `style="color:${couleurStat(e.slice(2))}"` : ""}>${v}</div><div class="l">${esc(l)}</div></div>`).join("");
 }
 $$("#ongletsDetails button").forEach(b => b.onclick = () => {
@@ -1743,8 +1743,8 @@ function afficherDetail(Z = ZONE_CALCUL) {
       ${r.slots_dofus_libres ? `<p class="aide">${r.slots_dofus_libres} emplacement(s) Dofus libre(s) : aucun Dofus n'apporte rien d'utile.</p>` : ""}`;
   } else if (ong === "stats") {
     const der = r.derivees || {};
-    const familles = statsParFamille(Object.keys(t).filter(k => t[k]));
-    h = `<table><tbody>${familles.map(g => `<tr class="famille"><td colspan="2">${esc(g.nom)}</td></tr>` + g.codes.map(k => [k, t[k]]).map(([k, v]) => `<tr><td>${pastille(k)}${esc(nom(k))}${der[k] ? ` <span class="aide" title="Part tirée des caractéristiques (règle personnage.stats_derivees)">dont ${fmt(der[k])} des caractéristiques</span>` : ""}</td><td class="n stat-c" style="--cs:${couleurStat(k) || "inherit"}">${signe(v)}</td></tr>`).join("")).join("")}</tbody></table>
+    const familles = statsParFamille([...new Set([...Object.keys(t).filter(k => t[k]), "range"])]);   // Portée toujours affichée, même à 0
+    h = `<table><tbody>${familles.map(g => `<tr class="famille"><td colspan="2">${esc(g.nom)}</td></tr>` + g.codes.map(k => [k, t[k] || 0]).map(([k, v]) => `<tr><td>${pastille(k)}${esc(nom(k))}${der[k] ? ` <span class="aide" title="Part tirée des caractéristiques (règle personnage.stats_derivees)">dont ${fmt(der[k])} des caractéristiques</span>` : ""}</td><td class="n stat-c" style="--cs:${couleurStat(k) || "inherit"}">${signe(v)}</td></tr>`).join("")).join("")}</tbody></table>
       ${Object.keys(der).length ? `<p class="aide" style="margin-top:8px">Stats dérivées : Initiative = Force + Intelligence + Chance + Agilité ; Tacle = Agilité / 10 ; Fuite = Chance / 10 ; Retrait et Esquive PA/PM = Sagesse / 10 ; Prospection = 100 + Chance / 10 (parties entières, ajoutées aux bonus des objets).</p>` : ""}
       <p class="aide">Stuff + personnage (parchemins et points de caractéristiques), sans la base ${r.base ? `de ${r.base.actionPoints} PA et ${r.base.movementPoints} PM` : "de PA et de PM"}. Calculé en ${r.duree_s} s.</p>
       ${(r.plafonds || []).map(p => `<p class="aide">${esc(textePlafond(p))}</p>`).join("")}`;
